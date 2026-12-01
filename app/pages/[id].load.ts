@@ -7,12 +7,16 @@ export const searchKeys = [];
 
 export const load = (async ({ params }) => ({ book: await getBook({ id: params.id }) })) satisfies Route.Load;
 
-export const head = (({ data }) => ({
-  title: data.book.title,
+// The Goodreads cover is a small portrait image, which a large card would crop.
+export const head = (({ data: { book } }) => ({
+  title: book.title,
   seo: {
-    description: data.book.description ?? undefined,
-    ogTitle: data.book.title,
-    ogDescription: data.book.description ?? undefined,
-    ogImage: getLargeBookImageUrl(data.book.image_url),
+    description: book.description ?? undefined,
+    ogType: "book",
+    ogTitle: book.title,
+    ogDescription: book.description ?? undefined,
+    ogImage: { url: getLargeBookImageUrl(book.image_url), alt: `Cover of ${book.title}` },
+    twitterCard: "summary",
   },
+  meta: [...book.authors.map((author) => ({ property: "book:author", content: author })), ...(book.isbn ? [{ property: "book:isbn", content: book.isbn }] : [])],
 })) satisfies LoadHead<typeof load>;
