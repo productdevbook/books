@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hamur-books.srvrun.workers.dev"><b>Live demo</b></a> &nbsp;·&nbsp;
+  <a href="https://books.hamur.dev"><b>Live demo</b></a> &nbsp;·&nbsp;
   <a href="https://hamur.dev"><b>Hamur docs</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/nextjs/next-books"><b>Original</b></a>
 </p>

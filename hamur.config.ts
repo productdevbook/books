@@ -1,7 +1,7 @@
 import tailwind from "bun-plugin-tailwind";
 import { defineConfig } from "hamur";
 
-const siteUrl = "https://hamur-books.srvrun.workers.dev";
+const siteUrl = "https://books.hamur.dev";
 const description = "Browse Goodreads books with Hamur: server-rendered on a Cloudflare Worker, searched with SQLite FTS5 on D1, filtered through the URL.";
 
 const themeScript = `try{var t=localStorage.getItem("theme")||"system",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}`;
