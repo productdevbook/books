@@ -1,0 +1,10 @@
+{
+  "name": "hamur-books",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hamur-books",
+      "database_id": "5684b921-a908-419a-b877-55cf6478c69c"
+    }
+  ]
+}

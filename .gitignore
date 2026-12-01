@@ -1,0 +1,8 @@
+node_modules
+.hamur
+.output
+.env
+*.log
+.DS_Store
+.data
+.wrangler

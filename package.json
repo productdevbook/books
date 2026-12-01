@@ -1,0 +1,36 @@
+{
+  "name": "hamur-books",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "setup": "sh scripts/setup.sh",
+    "dev": "hamur dev",
+    "build": "hamur build",
+    "start": "hamur preview",
+    "typecheck": "hamur typecheck",
+    "postinstall": "hamur typegen",
+    "seed": "bun scripts/seed.ts"
+  },
+  "dependencies": {
+    "@hamur/adapter-react": "link:@hamur/adapter-react",
+    "@hamur/db": "link:@hamur/db",
+    "@hamur/fonts": "link:@hamur/fonts",
+    "clsx": "2.1.1",
+    "hamur": "link:hamur",
+    "lucide-react": "1.85.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.2"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "bun-plugin-tailwind": "0.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "wrangler": "4.169.1"
+  }
+}
