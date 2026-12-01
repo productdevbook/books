@@ -9,6 +9,8 @@ type Shelf = Omit<BookSearch, "page">;
 
 const DEFAULT_SEARCH = readBookSearch({});
 
+const ENGLISH = ["en", "eng", "en-US", "en-GB"];
+
 const idInput = schema<{ id: string }>((value) => {
   const id = (value as { id?: unknown } | undefined)?.id;
   return typeof id === "string" ? { value: { id } } : { issues: [{ message: "A book id is required", path: ["id"] }] };
@@ -29,13 +31,14 @@ function filterValues(shelf: Shelf) {
   const { year, rating, pages, language, list } = shelf;
   const isbns = LISTS.find((entry) => entry.slug === list)?.isbns;
   const terms = searchTerms(shelf.search);
-  return { year, rating, pages, language, isbns: JSON.stringify(isbns ? isbns.split(",") : []), terms, driver: pickDriver(shelf, terms) };
+  const languages = language === "en" ? ENGLISH : language ? [language] : [];
+  return { year, rating, pages, languages: JSON.stringify(languages), isbns: JSON.stringify(isbns ? isbns.split(",") : []), terms, driver: pickDriver(shelf, terms) };
 }
 
 // pickDriver (book-plan.ts) names the one way a shelf is read; a query answers only its own driver, and the arms of the others are cut by a constant `${driver}` test before they read a row. The driver's range is bare so the planner walks its index; `+` keeps it from choosing any other.
 const queryBooks = defineCachedFunction(
   async function queryBooks(query: BookSearch) {
-    const { year, rating, pages, language, isbns, terms, driver } = filterValues(query);
+    const { year, rating, pages, languages, isbns, terms, driver } = filterValues(query);
     if (query.search && !terms) return [];
     const offset = (query.page - 1) * ITEMS_PER_PAGE;
     const db = useDatabase();
@@ -46,7 +49,7 @@ const queryBooks = defineCachedFunction(
         where +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
         order by id limit ${ITEMS_PER_PAGE} offset ${offset}`;
     }
     if (driver === "search") {
@@ -56,7 +59,7 @@ const queryBooks = defineCachedFunction(
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
           and (${isbns} = '[]' or isbn in (select value from json_each(${isbns})))
         order by books_fts.rowid limit ${ITEMS_PER_PAGE} offset ${offset}`;
     }
@@ -66,22 +69,22 @@ const queryBooks = defineCachedFunction(
             and publication_year between ${MIN_YEAR} and ${year}
             and (${rating} = 0 or average_rating >= ${rating})
             and +num_pages <= ${pages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+            and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
           union all
           select id from books where ${driver} = 'rating'
             and average_rating >= ${rating}
             and +publication_year between ${MIN_YEAR} and ${year}
             and +num_pages <= ${pages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+            and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
           union all
           select id from books where ${driver} = 'pages'
             and num_pages <= ${pages}
             and +publication_year between ${MIN_YEAR} and ${year}
             and (${rating} = 0 or average_rating >= ${rating})
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+            and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
           union all
           select id from books where ${driver} = 'language'
-            and language_code = ${language}
+            and language_code in (select value from json_each(${languages}))
             and +publication_year between ${MIN_YEAR} and ${year}
             and (${rating} = 0 or average_rating >= ${rating})
             and +num_pages <= ${pages}
@@ -91,7 +94,7 @@ const queryBooks = defineCachedFunction(
             and +publication_year between ${MIN_YEAR} and ${year}
             and (${rating} = 0 or average_rating >= ${rating})
             and +num_pages <= ${pages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+            and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
       )
       select id, title, image_url from books
       where id in (select id from hit order by id limit ${ITEMS_PER_PAGE} offset ${offset})
@@ -106,7 +109,7 @@ const isDefaultShelf = (shelf: Shelf) =>
 // Counts stop at COUNT_CAP + 1: a larger result shows as "COUNT_CAP+" and the pages stop at MAX_PAGE. The unfiltered catalog is read from catalog_stats.
 const countMatches = defineCachedFunction(
   async function countMatches(shelf: Shelf): Promise<number> {
-    const { year, rating, pages, language, isbns, terms, driver } = filterValues(shelf);
+    const { year, rating, pages, languages, isbns, terms, driver } = filterValues(shelf);
     if (shelf.search && !terms) return 0;
     if (isDefaultShelf(shelf)) {
       const stats = await useDatabase().first<{ books: number }>`select books from catalog_stats`;
@@ -118,28 +121,28 @@ const countMatches = defineCachedFunction(
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
         union all
         select id from books where ${driver} = 'year'
           and publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
         union all
         select id from books where ${driver} = 'rating'
           and average_rating >= ${rating}
           and +publication_year between ${MIN_YEAR} and ${year}
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
         union all
         select id from books where ${driver} = 'pages'
           and num_pages <= ${pages}
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
         union all
         select id from books where ${driver} = 'language'
-          and language_code = ${language}
+          and language_code in (select value from json_each(${languages}))
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
@@ -149,14 +152,14 @@ const countMatches = defineCachedFunction(
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
         union all
         select books_fts.rowid as id from books_fts join books on books.id = books_fts.rowid
         where ${driver} = 'search' and books_fts match ${terms}
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
           and (${isbns} = '[]' or isbn in (select value from json_each(${isbns})))
       )
       select count(*) as total from (select id from hit limit ${COUNT_CAP + 1})`;
