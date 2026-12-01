@@ -17,10 +17,12 @@ export function BookSearch() {
   const inputId = useId();
   const [pending, setPending] = useState(false);
   const search = parseSearchParams(route.query).search ?? "";
+  const sent = useRef(search);
 
   useEffect(() => {
-    const input = inputRef.current;
-    if (input && document.activeElement !== input && input.value.trim() !== search) input.value = search;
+    if (search === sent.current) return;
+    sent.current = search;
+    if (inputRef.current) inputRef.current.value = search;
   }, [search]);
 
   useEffect(
@@ -32,6 +34,7 @@ export function BookSearch() {
 
   async function navigate(value: string) {
     const query = value.trim();
+    sent.current = query;
     const current = parseSearchParams(Object.fromEntries(new URLSearchParams(window.location.search)));
     setPending(true);
     running.current++;
