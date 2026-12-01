@@ -70,7 +70,7 @@ Each seed file is under 8 MB and each `INSERT` under 90 KB, inside D1's statemen
 | `next/image` | `<img>` with the Goodreads URL; transforms of remote images at run time do not run on Workers |
 | `next/font/google` (Geist) | `@hamur/fonts`, files served from the app's origin |
 | `@tailwindcss/postcss` | `bun-plugin-tailwind` in `build.plugins` |
-| `useRouter`, `useSearchParams`, `useTransition`, `useOptimistic` | `useRouter().replace`, `useRoute().query`, local pending state |
+| `useRouter`, `useSearchParams`, `useTransition`, `useOptimistic` | `useRouter().replace`, the page's `search` schema read as `useRoute().search` and `ctx.search`, local pending state |
 | `useLinkStatus` from `next/link` | `useLinkStatus` from `@hamur/adapter-react` |
 | `@fast-link/next`, `prefetch={true}` | `Link`, which prefetches the page and its data on hover and focus |
 | `next-themes` | a script in `app.head` and `localStorage` |

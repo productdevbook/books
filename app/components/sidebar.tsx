@@ -4,7 +4,7 @@ import { BookFilters } from "~/components/book/book-filters.tsx";
 import { ThemeToggle } from "~/components/theme-toggle.tsx";
 import { DiscordIcon } from "~/components/ui/discord-icon.tsx";
 import { GitHubIcon } from "~/components/ui/github-icon.tsx";
-import { formatCount } from "#shared/book-utils.ts";
+import { formatCount } from "~/books.ts";
 
 const iconLink = "text-muted rounded-full p-1.5 transition-colors hover:text-black dark:hover:text-white";
 

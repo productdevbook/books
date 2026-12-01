@@ -1,6 +1,6 @@
 import { Skeleton } from "~/components/ui/skeleton.tsx";
 import { cn } from "~/utils.ts";
-import { EMPTY_IMAGE_URL, getLargeBookImageUrl } from "#shared/book-constants.ts";
+import { EMPTY_IMAGE_URL, getLargeBookImageUrl } from "~/books.ts";
 
 type Props = {
   title: string;

@@ -1,10 +1,11 @@
-import type { Load, LoadHead } from "hamur/app";
+import type { LoadHead } from "hamur/app";
 import { getBook } from "#server";
-import { getLargeBookImageUrl } from "#shared/book-constants.ts";
+import { getLargeBookImageUrl } from "~/books.ts";
+import type { Route } from "./+types/[id]";
 
 export const searchKeys = [];
 
-export const load = (async ({ params }) => ({ book: await getBook({ id: String(params.id) }) })) satisfies Load;
+export const load = (async ({ params }) => ({ book: await getBook({ id: params.id }) })) satisfies Route.Load;
 
 export const head = (({ data }) => ({
   title: data.book.title,

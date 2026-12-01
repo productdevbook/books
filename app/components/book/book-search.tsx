@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { IconButton } from "~/components/ui/icon-button.tsx";
 import { Input } from "~/components/ui/input.tsx";
 import { Spinner } from "~/components/ui/spinner.tsx";
-import { buildHref, parseSearchParams, withFilters } from "#shared/url-state.ts";
+import { shelfHref } from "~/books.ts";
+import { readBookSearch } from "#shared/book-search.ts";
 
 const DEBOUNCE_MS = 220;
 
@@ -16,7 +17,7 @@ export function BookSearch() {
   const running = useRef(0);
   const inputId = useId();
   const [pending, setPending] = useState(false);
-  const search = parseSearchParams(route.query).search ?? "";
+  const search = readBookSearch(route.query).search;
   const sent = useRef(search);
 
   useEffect(() => {
@@ -35,11 +36,11 @@ export function BookSearch() {
   async function navigate(value: string) {
     const query = value.trim();
     sent.current = query;
-    const current = parseSearchParams(Object.fromEntries(new URLSearchParams(window.location.search)));
+    const current = readBookSearch(Object.fromEntries(new URLSearchParams(window.location.search)));
     setPending(true);
     running.current++;
     try {
-      await router.replace(buildHref(withFilters(current, { search: query || undefined })), { scroll: false });
+      await router.replace(shelfHref({ ...current, search: query, page: 1 }), { scroll: false });
     } finally {
       if (--running.current === 0) setPending(false);
     }

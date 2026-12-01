@@ -4,47 +4,36 @@ import { Button } from "~/components/ui/button.tsx";
 import { Input } from "~/components/ui/input.tsx";
 import { Range } from "~/components/ui/range.tsx";
 import { Select } from "~/components/ui/select.tsx";
-import {
-  LANGUAGES,
-  LISTS,
-  MAX_PAGES,
-  MAX_RATING,
-  MAX_YEAR,
-  MIN_PAGES,
-  MIN_RATING,
-  MIN_YEAR,
-  PAGE_FILTER_VALUES,
-  RATING_FILTER_VALUES,
-  YEAR_FILTER_VALUES,
-} from "#shared/book-constants.ts";
-import { buildHref, parseSearchParams, withFilters, type SearchParams } from "#shared/url-state.ts";
+import { DEFAULT_SEARCH, LANGUAGES, PAGE_FILTER_VALUES, RATING_FILTER_VALUES, shelfHref, YEAR_FILTER_VALUES } from "~/books.ts";
+import { LISTS, MAX_PAGES, MAX_RATING, MAX_YEAR, MIN_PAGES, MIN_RATING, MIN_YEAR } from "#shared/book-constants.ts";
+import { readBookSearch, type BookSearch } from "#shared/book-search.ts";
 
 export function BookFilters({ idPrefix }: { idPrefix: string }) {
   const route = useRoute();
   const router = useRouter();
-  const current = useMemo(() => parseSearchParams(route.query), [route.fullPath]);
-  const [optimistic, setOptimistic] = useState<SearchParams>();
+  const current = useMemo(() => readBookSearch(route.query), [route.fullPath]);
+  const [optimistic, setOptimistic] = useState<BookSearch>();
   const [pending, setPending] = useState(false);
   const running = useRef(0);
   const filters = optimistic ?? current;
 
   useEffect(() => setOptimistic(undefined), [route.fullPath]);
 
-  const activeCount = Object.entries(filters).filter(([key, value]) => key !== "page" && Boolean(value)).length;
+  const filtered = shelfHref({ ...filters, page: 1 }) !== "/";
 
-  async function go(next: SearchParams) {
+  async function go(next: BookSearch) {
     setOptimistic(next);
     setPending(true);
     running.current++;
     try {
-      await router.replace(buildHref(next), { scroll: false });
+      await router.replace(shelfHref(next), { scroll: false });
     } finally {
       if (--running.current === 0) setPending(false);
     }
   }
 
-  function commit(patch: Partial<SearchParams>) {
-    void go(withFilters(filters, patch));
+  function commit(patch: Partial<BookSearch>) {
+    void go({ ...filters, ...patch, page: 1 });
   }
 
   return (
@@ -60,9 +49,9 @@ export function BookFilters({ idPrefix }: { idPrefix: string }) {
             }
             id={`${idPrefix}-filter-year`}
             label="Published before"
-            onValueChange={(value) => commit({ year: value === MAX_YEAR ? undefined : String(value) })}
-            readout={filters.year ? filters.year : "Any year"}
-            value={Number(filters.year ?? MAX_YEAR)}
+            onValueChange={(year) => commit({ year })}
+            readout={filters.year === MAX_YEAR ? "Any year" : filters.year}
+            value={filters.year}
             values={YEAR_FILTER_VALUES}
           />
 
@@ -75,9 +64,9 @@ export function BookFilters({ idPrefix }: { idPrefix: string }) {
             }
             id={`${idPrefix}-filter-rating`}
             label="Minimum rating"
-            onValueChange={(value) => commit({ rating: value === MIN_RATING ? undefined : String(value) })}
-            readout={Number(filters.rating) > 0 ? `${filters.rating}+ stars` : "Any rating"}
-            value={Number(filters.rating ?? MIN_RATING)}
+            onValueChange={(rating) => commit({ rating })}
+            readout={filters.rating > MIN_RATING ? `${filters.rating}+ stars` : "Any rating"}
+            value={filters.rating}
             values={RATING_FILTER_VALUES}
           />
 
@@ -90,9 +79,9 @@ export function BookFilters({ idPrefix }: { idPrefix: string }) {
             }
             id={`${idPrefix}-filter-pages`}
             label="Max pages"
-            onValueChange={(value) => commit({ pages: value === MAX_PAGES ? undefined : String(value) })}
-            readout={filters.pages ? `${Number(filters.pages).toLocaleString("en-US")} pages` : "Any length"}
-            value={Number(filters.pages ?? MAX_PAGES)}
+            onValueChange={(pages) => commit({ pages })}
+            readout={filters.pages === MAX_PAGES ? "Any length" : `${filters.pages.toLocaleString("en-US")} pages`}
+            value={filters.pages}
             values={PAGE_FILTER_VALUES}
           />
 
@@ -100,7 +89,7 @@ export function BookFilters({ idPrefix }: { idPrefix: string }) {
             <label className="text-muted text-xs font-semibold tracking-wide uppercase" htmlFor={`${idPrefix}-filter-language`}>
               Language
             </label>
-            <Select id={`${idPrefix}-filter-language`} onChange={(event) => commit({ language: event.target.value })} value={filters.language ?? "en"}>
+            <Select id={`${idPrefix}-filter-language`} onChange={(event) => commit({ language: event.target.value })} value={filters.language || "en"}>
               {LANGUAGES.map((language) => (
                 <option key={language.value} value={language.value}>
                   {language.label}
@@ -118,7 +107,7 @@ export function BookFilters({ idPrefix }: { idPrefix: string }) {
               >
                 <Input
                   checked={filters.list === list.slug}
-                  onChange={() => commit({ list: filters.list === list.slug ? undefined : list.slug })}
+                  onChange={() => commit({ list: filters.list === list.slug ? "" : list.slug })}
                   type="checkbox"
                   variant="checkbox"
                 />
@@ -129,9 +118,9 @@ export function BookFilters({ idPrefix }: { idPrefix: string }) {
         </div>
       </div>
 
-      {activeCount > 0 ? (
+      {filtered ? (
         <div className="border-divider dark:border-divider-dark border-t pt-3">
-          <Button className="w-full" onClick={() => void go({})} variant="secondary">
+          <Button className="w-full" onClick={() => void go(DEFAULT_SEARCH)} variant="secondary">
             Clear all filters
           </Button>
         </div>

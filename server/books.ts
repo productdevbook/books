@@ -1,110 +1,77 @@
 import { useDatabase, type Row } from "@hamur/db/server";
 import { defineCachedFunction, defineHandler, notFound } from "hamur/server";
-import type { StandardSchemaV1 } from "hamur/server";
-import { ITEMS_PER_PAGE, MIN_YEAR } from "#shared/book-constants.ts";
-import { searchTerms, toBookFilters, toBookQuery, type BookFilters, type BookQuery } from "#shared/book-utils.ts";
-import type { BookDetails, BookSummary } from "#shared/books.ts";
-import type { SearchParams } from "#shared/url-state.ts";
+import { ITEMS_PER_PAGE, LISTS, MIN_YEAR } from "#shared/book-constants.ts";
+import { bookSearch, type BookSearch } from "#shared/book-search.ts";
+import { schema } from "#shared/schema.ts";
 
-const SEARCH_KEYS = ["language", "list", "page", "pages", "rating", "search", "year"] as const;
+type Shelf = Omit<BookSearch, "page">;
 
-const searchParamsInput: StandardSchemaV1<unknown, SearchParams> = {
-  "~standard": {
-    version: 1,
-    vendor: "hamur-books",
-    validate: (value) => {
-      const given = (value ?? {}) as Record<string, unknown>;
-      if (typeof given !== "object") return { issues: [{ message: "Expected the search params of the catalog" }] };
-      const params: SearchParams = {};
-      for (const key of SEARCH_KEYS) {
-        const field = given[key];
-        if (field === undefined) continue;
-        if (typeof field !== "string") return { issues: [{ message: `${key} must be a string`, path: [key] }] };
-        params[key] = field;
-      }
-      return { value: params };
-    },
-  },
-};
+const idInput = schema<{ id: string }>((value) => {
+  const id = (value as { id?: unknown } | undefined)?.id;
+  return typeof id === "string" ? { value: { id } } : { issues: [{ message: "A book id is required", path: ["id"] }] };
+});
 
-const idInput: StandardSchemaV1<unknown, { id: string }> = {
-  "~standard": {
-    version: 1,
-    vendor: "hamur-books",
-    validate: (value) => {
-      const id = (value as { id?: unknown } | undefined)?.id;
-      return typeof id === "string" ? { value: { id } } : { issues: [{ message: "A book id is required", path: ["id"] }] };
-    },
-  },
-};
-
-function filterValues({ isbns, language, maxPages, rating, search, year }: BookFilters) {
-  return {
-    year,
-    rating,
-    maxPages,
-    language,
-    isbns: isbns ? `,${isbns},` : "",
-    terms: searchTerms(search),
-  };
+function searchTerms(search: string): string {
+  return search
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((term) => `"${term}"`)
+    .join(" ");
 }
 
+function filterValues({ search, year, rating, pages, language, list }: Shelf) {
+  const isbns = LISTS.find((entry) => entry.slug === list)?.isbns;
+  return { year, rating, pages, language, isbns: isbns ? `,${isbns},` : "", terms: searchTerms(search) };
+}
+
+// Each union arm is cut by its constant `${terms}` test before it reads a row, so a search keeps the FTS rowid lookup.
 const queryBooks = defineCachedFunction(
-  async function queryBooks(query: BookQuery): Promise<BookSummary[]> {
-    const db = useDatabase();
-    const { year, rating, maxPages, language, isbns, terms } = filterValues(query);
-    const offset = (query.page - 1) * ITEMS_PER_PAGE;
+  async function queryBooks(query: BookSearch) {
+    const { year, rating, pages, language, isbns, terms } = filterValues(query);
     if (query.search && !terms) return [];
-    return terms
-      ? db.sql<BookSummary>`
-          select id, title, image_url from books
-          where id in (select rowid from books_fts where books_fts match ${terms})
-            and publication_year between ${MIN_YEAR} and ${year}
-            and (${rating} = 0 or average_rating >= ${rating})
-            and num_pages <= ${maxPages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
-            and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)
-          order by id limit ${ITEMS_PER_PAGE} offset ${offset}`
-      : db.sql<BookSummary>`
-          select id, title, image_url from books
-          where publication_year between ${MIN_YEAR} and ${year}
-            and (${rating} = 0 or average_rating >= ${rating})
-            and num_pages <= ${maxPages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
-            and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)
-          order by id limit ${ITEMS_PER_PAGE} offset ${offset}`;
+    const offset = (query.page - 1) * ITEMS_PER_PAGE;
+    return useDatabase().sql<Pick<Row<"books">, "id" | "title" | "image_url">>`
+      with shelf as not materialized (
+        select id, title, image_url from books
+        where publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)
+      )
+      select id, title, image_url from shelf where ${terms} = ''
+      union all
+      select id, title, image_url from shelf where ${terms} <> '' and id in (select rowid from books_fts where books_fts match ${terms})
+      order by id limit ${ITEMS_PER_PAGE} offset ${offset}`;
   },
   { maxAge: 3600, swr: true },
 );
 
 const countMatches = defineCachedFunction(
-  async function countMatches(filters: BookFilters): Promise<number> {
-    const db = useDatabase();
-    const { year, rating, maxPages, language, isbns, terms } = filterValues(filters);
-    if (filters.search && !terms) return 0;
-    const row = terms
-      ? await db.first<{ total: number }>`
-          select count(*) as total from books
-          where id in (select rowid from books_fts where books_fts match ${terms})
-            and publication_year between ${MIN_YEAR} and ${year}
-            and (${rating} = 0 or average_rating >= ${rating})
-            and num_pages <= ${maxPages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
-            and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)`
-      : await db.first<{ total: number }>`
-          select count(*) as total from books
-          where publication_year between ${MIN_YEAR} and ${year}
-            and (${rating} = 0 or average_rating >= ${rating})
-            and num_pages <= ${maxPages}
-            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
-            and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)`;
+  async function countMatches(shelf: Shelf): Promise<number> {
+    const { year, rating, pages, language, isbns, terms } = filterValues(shelf);
+    if (shelf.search && !terms) return 0;
+    const row = await useDatabase().first<{ total: number }>`
+      with shelf as not materialized (
+        select id from books
+        where publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)
+      )
+      select (select count(*) from shelf where ${terms} = '')
+        + (select count(*) from shelf where ${terms} <> '' and id in (select rowid from books_fts where books_fts match ${terms})) as total`;
     return row?.total ?? 0;
   },
   { maxAge: 3600, swr: true },
 );
 
 const findBook = defineCachedFunction(
-  async function findBook(id: number): Promise<BookDetails | null> {
+  async function findBook(id: number) {
     const row = await useDatabase().first<Row<"books">>`select * from books where id = ${id}`;
     if (!row) return null;
     const { authors, ...book } = row;
@@ -115,23 +82,23 @@ const findBook = defineCachedFunction(
 
 export const listBooks = defineHandler({
   method: "GET",
-  input: searchParamsInput,
+  input: bookSearch,
   cache: { maxAge: 3600, swr: true },
-  handler: (params): Promise<BookSummary[]> => queryBooks(toBookQuery(params)),
+  handler: (search) => queryBooks(search),
 });
 
 export const countBooks = defineHandler({
   method: "GET",
-  input: searchParamsInput,
+  input: bookSearch,
   cache: { maxAge: 3600, swr: true },
-  handler: (params): Promise<number> => countMatches(toBookFilters(toBookQuery(params))),
+  handler: ({ page, ...shelf }) => countMatches(shelf),
 });
 
 export const getBook = defineHandler({
   method: "GET",
   input: idInput,
   cache: { maxAge: 3600, swr: true },
-  async handler({ id }): Promise<BookDetails> {
+  async handler({ id }) {
     const bookId = Number(id);
     if (!Number.isInteger(bookId) || bookId < 1) notFound("Book not found");
     const book = await findBook(bookId);

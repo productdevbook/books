@@ -1,34 +1,13 @@
-export const EMPTY_IMAGE_URL =
-  "https://s.gr-assets.com/assets/nophoto/book/111x148-bcc042a9c91a29c1d680899eff700a03.png";
-
-export function getLargeBookImageUrl(url: string): string {
-  return url.replace(/^(https:\/\/images\.gr-assets\.com\/books\/\d+)m(\/\d+\.jpg)$/, "$1l$2");
-}
-
 export const ITEMS_PER_PAGE = 28;
 
 export const MIN_YEAR = 1950;
 export const MAX_YEAR = 2023;
-export const YEAR_FILTER_VALUES = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2023] as const;
 
 export const MIN_RATING = 0;
 export const MAX_RATING = 5;
-export const RATING_FILTER_VALUES = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] as const;
 
 export const MIN_PAGES = 1;
 export const MAX_PAGES = 1000;
-export const PAGE_FILTER_VALUES = [1, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] as const;
-
-export const LANGUAGES = [
-  { label: "English", value: "en" },
-  { label: "Spanish", value: "spa" },
-  { label: "Italian", value: "ita" },
-  { label: "Arabic", value: "ara" },
-  { label: "French", value: "fre" },
-  { label: "German", value: "ger" },
-  { label: "Indonesian", value: "ind" },
-  { label: "Portuguese", value: "por" },
-];
 
 export const LISTS = [
   {

@@ -7,7 +7,7 @@ import { BookSidebarContent } from "~/components/sidebar.tsx";
 import { Toaster } from "~/components/toaster.tsx";
 
 export default function DefaultLayout({ children }: { children?: ReactNode }) {
-  const { catalogSize } = useData<{ catalogSize: number }>();
+  const { catalogSize } = useData<"layout:default">();
 
   return (
     <>

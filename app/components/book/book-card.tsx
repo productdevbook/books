@@ -1,19 +1,19 @@
 import { Link } from "@hamur/adapter-react";
 import { BookCover, BookCoverSkeleton } from "~/components/book/book-cover.tsx";
-import type { BookSummary } from "#shared/books.ts";
-import { buildHref, type SearchParams } from "#shared/url-state.ts";
+import type { LoaderData } from "hamur/app";
+import { shelfHref } from "~/books.ts";
+import type { BookSearch } from "#shared/book-search.ts";
 
 const GRID_SIZES = "(min-width: 1280px) 14vw, (min-width: 1024px) 16vw, (min-width: 768px) 20vw, (min-width: 640px) 25vw, 33vw";
 
 type Props = {
-  book: BookSummary;
+  book: LoaderData<"index">["books"][number];
   priority: boolean;
-  searchParams: SearchParams;
+  search: BookSearch;
 };
 
-export function BookCard({ book, priority, searchParams }: Props) {
-  const back = buildHref(searchParams);
-  const href = back === "/" ? `/${book.id}` : `/${book.id}?${back.slice(2)}`;
+export function BookCard({ book, priority, search }: Props) {
+  const href = shelfHref(search, `/${book.id}`);
 
   return (
     <Link

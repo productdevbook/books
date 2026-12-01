@@ -3,7 +3,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Spinner } from "~/components/ui/spinner.tsx";
 import { cn } from "~/utils.ts";
-import { buildHref, getCurrentPage, getTotalPages, withPage, type SearchParams } from "#shared/url-state.ts";
+import { shelfHref } from "~/books.ts";
+import { ITEMS_PER_PAGE } from "#shared/book-constants.ts";
+import type { BookSearch } from "#shared/book-search.ts";
 
 const stepClass =
   "text-muted hover:bg-card dark:hover:bg-card-dark focus-visible:ring-action/40 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:text-black focus-visible:ring-2 focus-visible:outline-none dark:hover:text-white";
@@ -26,16 +28,16 @@ function LinkStatus({ children, hint = "end" }: { children: ReactNode; hint?: "e
   );
 }
 
-export function BookPagination({ searchParams, totalResults }: { searchParams: SearchParams; totalResults: number }) {
-  const totalPages = getTotalPages(totalResults);
-  const currentPage = getCurrentPage(searchParams, totalPages);
+export function BookPagination({ search, totalResults }: { search: BookSearch; totalResults: number }) {
+  const totalPages = Math.max(1, Math.ceil(totalResults / ITEMS_PER_PAGE));
+  const currentPage = Math.min(search.page, totalPages);
   const hasPrevious = currentPage > 1;
   const hasNext = currentPage < totalPages;
 
   return (
     <nav aria-label="Pagination" className="flex items-center justify-between gap-4">
       {hasPrevious ? (
-        <Link aria-label="Previous page" className={stepClass} to={buildHref(withPage(searchParams, currentPage - 1))}>
+        <Link aria-label="Previous page" className={stepClass} to={shelfHref({ ...search, page: currentPage - 1 })}>
           <LinkStatus>
             <ChevronLeft aria-hidden className="size-4" />
             Previous
@@ -59,7 +61,7 @@ export function BookPagination({ searchParams, totalResults }: { searchParams: S
       </p>
 
       {hasNext ? (
-        <Link aria-label="Next page" className={stepClass} to={buildHref(withPage(searchParams, currentPage + 1))}>
+        <Link aria-label="Next page" className={stepClass} to={shelfHref({ ...search, page: currentPage + 1 })}>
           <LinkStatus hint="start">
             Next
             <ChevronRight aria-hidden className="size-4" />
