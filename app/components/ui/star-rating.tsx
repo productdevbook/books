@@ -1,8 +1,8 @@
-import { Star } from "lucide-react";
-import { cn } from "~/utils.ts";
+import { Star } from "lucide-react"
+import { cn } from "~/utils.ts"
 
 export function StarRating({ className, rating }: { className?: string; rating: number }) {
-  const rounded = Math.round(rating * 2) / 2;
+  const rounded = Math.round(rating * 2) / 2
 
   return (
     <span
@@ -11,20 +11,22 @@ export function StarRating({ className, rating }: { className?: string; rating: 
       role="img"
     >
       {Array.from({ length: 5 }).map((_, index) => {
-        const filled = index + 1 <= rounded;
-        const half = !filled && index + 0.5 === rounded;
+        const filled = index + 1 <= rounded
+        const half = !filled && index + 0.5 === rounded
         return (
           <Star
             aria-hidden
             className={cn(
               "size-4",
-              filled || half ? "text-warning fill-current" : "text-divider dark:text-divider-dark fill-current",
+              filled || half
+                ? "text-warning fill-current"
+                : "text-divider dark:text-divider-dark fill-current",
             )}
             key={index}
             strokeWidth={0}
           />
-        );
+        )
       })}
     </span>
-  );
+  )
 }

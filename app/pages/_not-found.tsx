@@ -1,9 +1,9 @@
-import { Link, useHead } from "@hamur/adapter-react";
-import { Button } from "~/components/ui/button.tsx";
-import { EmptyState } from "~/components/ui/empty-state.tsx";
+import { Link, useHead } from "@hamur/adapter-react"
+import { Button } from "~/components/ui/button.tsx"
+import { EmptyState } from "~/components/ui/empty-state.tsx"
 
 export default function NotFound() {
-  useHead({ title: "Page not found" });
+  useHead({ title: "Page not found" })
 
   return (
     <EmptyState body="That page isn't in the catalog." title="Page not found">
@@ -11,5 +11,5 @@ export default function NotFound() {
         Back to the shelf
       </Button>
     </EmptyState>
-  );
+  )
 }

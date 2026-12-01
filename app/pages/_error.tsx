@@ -1,6 +1,6 @@
-import { clearError } from "@hamur/adapter-react";
-import { Button } from "~/components/ui/button.tsx";
-import { ErrorState } from "~/components/ui/error-state.tsx";
+import { clearError } from "@hamur/adapter-react"
+import { Button } from "~/components/ui/button.tsx"
+import { ErrorState } from "~/components/ui/error-state.tsx"
 
 export default function PageError() {
   return (
@@ -9,5 +9,5 @@ export default function PageError() {
         Try again
       </Button>
     </ErrorState>
-  );
+  )
 }

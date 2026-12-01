@@ -1,18 +1,23 @@
-import { Skeleton } from "~/components/ui/skeleton.tsx";
-import { cn } from "~/utils.ts";
-import { EMPTY_IMAGE_URL, getLargeBookImageUrl } from "~/books.ts";
+import { EMPTY_IMAGE_URL, getLargeBookImageUrl } from "~/books.ts"
+import { Skeleton } from "~/components/ui/skeleton.tsx"
+import { cn } from "~/utils.ts"
 
 type Props = {
-  title: string;
-  src: string | null;
-  sizes: string;
-  priority?: "high" | "eager";
-  className?: string;
-};
+  title: string
+  src: string | null
+  sizes: string
+  priority?: "high" | "eager"
+  className?: string
+}
 
 export function BookCover({ className, priority, sizes, src, title }: Props) {
   return (
-    <div className={cn("bg-card dark:bg-card-dark relative aspect-[2/3] w-full overflow-hidden rounded-md", className)}>
+    <div
+      className={cn(
+        "bg-card dark:bg-card-dark relative aspect-[2/3] w-full overflow-hidden rounded-md",
+        className,
+      )}
+    >
       <img
         alt={title}
         className="absolute inset-0 size-full object-cover"
@@ -23,9 +28,9 @@ export function BookCover({ className, priority, sizes, src, title }: Props) {
         src={getLargeBookImageUrl(src ?? EMPTY_IMAGE_URL)}
       />
     </div>
-  );
+  )
 }
 
 export function BookCoverSkeleton({ className }: { className?: string }) {
-  return <Skeleton className={cn("skeleton-subtle aspect-[2/3] w-full rounded-md", className)} />;
+  return <Skeleton className={cn("skeleton-subtle aspect-[2/3] w-full rounded-md", className)} />
 }

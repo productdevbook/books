@@ -1,21 +1,33 @@
-import { LISTS, MAX_PAGE, MAX_PAGES, MAX_RATING, MAX_YEAR, MIN_PAGES, MIN_RATING, MIN_YEAR } from "./book-constants.ts";
-import { schema } from "./schema.ts";
+import {
+  LISTS,
+  MAX_PAGE,
+  MAX_PAGES,
+  MAX_RATING,
+  MAX_YEAR,
+  MIN_PAGES,
+  MIN_RATING,
+  MIN_YEAR,
+} from "./book-constants.ts"
+import { schema } from "./schema.ts"
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 export function readBookSearch(value: unknown) {
-  const query = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+  const query = (typeof value === "object" && value !== null ? value : {}) as Record<
+    string,
+    unknown
+  >
   const text = (key: string) => {
-    const field = query[key];
-    const first = Array.isArray(field) ? field[0] : field;
-    return typeof first === "string" || typeof first === "number" ? String(first) : "";
-  };
+    const field = query[key]
+    const first = Array.isArray(field) ? field[0] : field
+    return typeof first === "string" || typeof first === "number" ? String(first) : ""
+  }
   const num = (key: string, fallback: number) => {
-    const raw = text(key);
-    const parsed = Number(raw);
-    return raw !== "" && !Number.isNaN(parsed) ? parsed : fallback;
-  };
-  const list = text("list");
+    const raw = text(key)
+    const parsed = Number(raw)
+    return raw !== "" && !Number.isNaN(parsed) ? parsed : fallback
+  }
+  const list = text("list")
 
   return {
     search: text("search").trim(),
@@ -25,9 +37,9 @@ export function readBookSearch(value: unknown) {
     language: text("language"),
     list: LISTS.some((entry) => entry.slug === list) ? list : "",
     page: clamp(Math.trunc(num("page", 1)), 1, MAX_PAGE),
-  };
+  }
 }
 
-export type BookSearch = ReturnType<typeof readBookSearch>;
+export type BookSearch = ReturnType<typeof readBookSearch>
 
-export const bookSearch = schema((value) => ({ value: readBookSearch(value) }));
+export const bookSearch = schema((value) => ({ value: readBookSearch(value) }))

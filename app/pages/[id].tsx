@@ -1,13 +1,18 @@
-import { useData } from "@hamur/adapter-react";
-import { defineAggregateRating, defineBook, defineOrganization, definePerson } from "@hamur/seo/schema";
-import { useSchemaOrg } from "@hamur/seo/react";
-import { BackToBooksLink } from "~/components/book/back-to-books-link.tsx";
-import { BookDetail } from "~/components/book/book-detail.tsx";
-import { getLargeBookImageUrl } from "~/books.ts";
-import type { Route } from "./+types/[id]";
+import { useData } from "@hamur/adapter-react"
+import { useSchemaOrg } from "@hamur/seo/react"
+import {
+  defineAggregateRating,
+  defineBook,
+  defineOrganization,
+  definePerson,
+} from "@hamur/seo/schema"
+import { getLargeBookImageUrl } from "~/books.ts"
+import { BackToBooksLink } from "~/components/book/back-to-books-link.tsx"
+import { BookDetail } from "~/components/book/book-detail.tsx"
+import type { Route } from "./+types/[id]"
 
 export default function Page() {
-  const { book } = useData<Route.Name>();
+  const { book } = useData<Route.Name>()
 
   useSchemaOrg({
     ...defineBook({
@@ -22,8 +27,17 @@ export default function Page() {
       ...(book.language_code ? { inLanguage: book.language_code } : {}),
     }),
     // schema.org Book takes aggregateRating, but @hamur/seo's BookInput does not list it.
-    ...(book.average_rating && book.ratings_count ? { aggregateRating: defineAggregateRating({ ratingValue: book.average_rating, ratingCount: book.ratings_count, bestRating: 5, worstRating: 1 }) } : {}),
-  });
+    ...(book.average_rating && book.ratings_count
+      ? {
+          aggregateRating: defineAggregateRating({
+            ratingValue: book.average_rating,
+            ratingCount: book.ratings_count,
+            bestRating: 5,
+            worstRating: 1,
+          }),
+        }
+      : {}),
+  })
 
   return (
     <div className="flex flex-1 flex-col px-4 py-5 sm:px-6">
@@ -32,5 +46,5 @@ export default function Page() {
         <BookDetail book={book} />
       </div>
     </div>
-  );
+  )
 }

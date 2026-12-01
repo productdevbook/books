@@ -1,6 +1,6 @@
-import { ChevronDown } from "lucide-react";
-import type { ComponentProps } from "react";
-import { cn } from "~/utils.ts";
+import { ChevronDown } from "lucide-react"
+import type { ComponentProps } from "react"
+import { cn } from "~/utils.ts"
 
 export function Select({ children, className, ...props }: ComponentProps<"select">) {
   return (
@@ -14,7 +14,10 @@ export function Select({ children, className, ...props }: ComponentProps<"select
       >
         {children}
       </select>
-      <ChevronDown aria-hidden className="text-muted pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2" />
+      <ChevronDown
+        aria-hidden
+        className="text-muted pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+      />
     </span>
-  );
+  )
 }

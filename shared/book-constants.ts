@@ -1,15 +1,15 @@
-export const ITEMS_PER_PAGE = 28;
-export const MAX_PAGE = 100;
-export const COUNT_CAP = MAX_PAGE * ITEMS_PER_PAGE;
+export const ITEMS_PER_PAGE = 28
+export const MAX_PAGE = 100
+export const COUNT_CAP = MAX_PAGE * ITEMS_PER_PAGE
 
-export const MIN_YEAR = 1950;
-export const MAX_YEAR = 2023;
+export const MIN_YEAR = 1950
+export const MAX_YEAR = 2023
 
-export const MIN_RATING = 0;
-export const MAX_RATING = 5;
+export const MIN_RATING = 0
+export const MAX_RATING = 5
 
-export const MIN_PAGES = 1;
-export const MAX_PAGES = 1000;
+export const MIN_PAGES = 1
+export const MAX_PAGES = 1000
 
 export const LISTS = [
   {
@@ -30,4 +30,4 @@ export const LISTS = [
     name: "Sci-Fi & Fantasy",
     slug: "sci-fi-fantasy",
   },
-] as const;
+] as const

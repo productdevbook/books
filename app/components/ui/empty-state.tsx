@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
-import { BookMark } from "~/components/book-mark.tsx";
+import type { ReactNode } from "react"
+import { BookMark } from "~/components/book-mark.tsx"
 
 type Props = {
-  title: string;
-  body?: string;
-  children?: ReactNode;
-};
+  title: string
+  body?: string
+  children?: ReactNode
+}
 
 export function EmptyState({ body, children, title }: Props) {
   return (
@@ -17,5 +17,5 @@ export function EmptyState({ body, children, title }: Props) {
         {children}
       </div>
     </div>
-  );
+  )
 }

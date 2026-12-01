@@ -1,9 +1,9 @@
-import { Link, useHead } from "@hamur/adapter-react";
-import { Button } from "~/components/ui/button.tsx";
-import { EmptyState } from "~/components/ui/empty-state.tsx";
+import { Link, useHead } from "@hamur/adapter-react"
+import { Button } from "~/components/ui/button.tsx"
+import { EmptyState } from "~/components/ui/empty-state.tsx"
 
 export default function NotFound() {
-  useHead({ title: "Book not found" });
+  useHead({ title: "Book not found" })
 
   return (
     <EmptyState body="We couldn't find a book with that id." title="Book not found">
@@ -11,5 +11,5 @@ export default function NotFound() {
         Back to the shelf
       </Button>
     </EmptyState>
-  );
+  )
 }

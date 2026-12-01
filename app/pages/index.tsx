@@ -1,19 +1,27 @@
-import { useData, useRoute, useSiteConfig } from "@hamur/adapter-react";
-import { useSchemaOrg } from "@hamur/seo/react";
-import { defineWebSite } from "@hamur/seo/schema";
-import { BookGrid } from "~/components/book/book-grid.tsx";
-import { BookPagination } from "~/components/book/book-pagination.tsx";
-import { bookSearch } from "#shared/book-search.ts";
-import type { Route } from "./+types/index";
+import { useData, useRoute, useSiteConfig } from "@hamur/adapter-react"
+import { useSchemaOrg } from "@hamur/seo/react"
+import { defineWebSite } from "@hamur/seo/schema"
+import { bookSearch } from "#shared/book-search.ts"
+import { BookGrid } from "~/components/book/book-grid.tsx"
+import { BookPagination } from "~/components/book/book-pagination.tsx"
+import type { Route } from "./+types/index"
 
-export const search = bookSearch;
+export const search = bookSearch
 
 export default function Page() {
-  const { books, total } = useData<Route.Name>();
-  const route = useRoute<Route.Name>();
-  const site = useSiteConfig();
+  const { books, total } = useData<Route.Name>()
+  const route = useRoute<Route.Name>()
+  const site = useSiteConfig()
 
-  useSchemaOrg(defineWebSite({ potentialAction: { "@type": "SearchAction", target: `${site.url}/?search={query}`, "query-input": "required name=query" } }));
+  useSchemaOrg(
+    defineWebSite({
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${site.url}/?search={query}`,
+        "query-input": "required name=query",
+      },
+    }),
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -24,5 +32,5 @@ export default function Page() {
         <BookPagination search={route.search} totalResults={total} />
       </footer>
     </div>
-  );
+  )
 }

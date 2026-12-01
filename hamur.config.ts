@@ -1,10 +1,11 @@
-import tailwind from "bun-plugin-tailwind";
-import { defineConfig } from "hamur";
+import tailwind from "bun-plugin-tailwind"
+import { defineConfig } from "hamur"
 
-const siteUrl = "https://books.hamur.dev";
-const description = "Browse Goodreads books with Hamur: server-rendered on a Cloudflare Worker, searched with SQLite FTS5 on D1, filtered through the URL.";
+const siteUrl = "https://books.hamur.dev"
+const description =
+  "Browse Goodreads books with Hamur: server-rendered on a Cloudflare Worker, searched with SQLite FTS5 on D1, filtered through the URL."
 
-const themeScript = `try{var t=localStorage.getItem("theme")||"system",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("theme")||"system",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}`
 
 export default defineConfig({
   framework: "react",
@@ -46,7 +47,9 @@ export default defineConfig({
     },
     head: {
       htmlAttrs: { lang: "en" },
-      bodyAttrs: { class: "bg-surface dark:bg-surface-dark text-black antialiased dark:text-white" },
+      bodyAttrs: {
+        class: "bg-surface dark:bg-surface-dark text-black antialiased dark:text-white",
+      },
       templateParams: { separator: "·" },
       meta: [
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
@@ -58,13 +61,14 @@ export default defineConfig({
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "Hamur Books in dark mode: the filter sidebar beside a grid of book covers" },
+        {
+          property: "og:image:alt",
+          content: "Hamur Books in dark mode: the filter sidebar beside a grid of book covers",
+        },
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      link: [
-        { rel: "preconnect", href: "https://images.gr-assets.com" },
-      ],
+      link: [{ rel: "preconnect", href: "https://images.gr-assets.com" }],
       script: [{ innerHTML: themeScript, tagPriority: "critical" }],
     },
   },
-});
+})
