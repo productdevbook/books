@@ -16,7 +16,7 @@ A Goodreads catalog: a grid of covers, search as you type, filters for year, rat
 
 ## The data
 
-111,577 books from the [UCSD Book Graph](https://mengtingwan.github.io/data/goodreads.html) (Mengting Wan and Julian McAuley): the `young_adult` and `children` genre files (217,480 records), joined with `goodreads_book_authors.json.gz` for the author names. `scripts/seed.ts` keeps a book when it has a title, a cover that is not Goodreads' `nophoto` placeholder, a publication year from 1950 to 2023 and 1 to 1,000 pages, the range the original's filters always apply, so every row it keeps can be shown. The cover URLs are the ones the dataset gives (`images.gr-assets.com`).
+1,054,553 books from the [UCSD Book Graph](https://mengtingwan.github.io/data/goodreads.html) (Mengting Wan and Julian McAuley): the full `goodreads_books.json.gz` (2,360,655 records), the file the original seeds from, joined with `goodreads_book_authors.json.gz` for the author names. `scripts/seed.ts` keeps a book when it has a title, a cover that is not Goodreads' `nophoto` placeholder, a publication year from 1950 to 2023 and 1 to 1,000 pages, the range the original's filters always apply, so every row it keeps can be shown. The cover URLs are the ones the dataset gives (`images.gr-assets.com`).
 
 Search runs on an FTS5 index of the titles (`porter unicode61 remove_diacritics 2`): the words must all match, stemmed and without accents, as Postgres' `to_tsvector` with `unaccent` did in the original.
 
@@ -34,9 +34,8 @@ Download the dataset files, write the SQL batches and load them:
 ```sh
 B=https://mcauleylab.ucsd.edu/public_datasets/gdrive/goodreads
 curl -LO $B/goodreads_book_authors.json.gz
-curl -LO $B/byGenre/goodreads_books_young_adult.json.gz
-curl -LO $B/byGenre/goodreads_books_children.json.gz
-bun scripts/seed.ts build goodreads_book_authors.json.gz goodreads_books_young_adult.json.gz goodreads_books_children.json.gz
+curl -LO $B/goodreads_books.json.gz       # 2 GB; a genre file from $B/byGenre/ is enough to try it
+bun scripts/seed.ts build goodreads_book_authors.json.gz goodreads_books.json.gz
 bun scripts/seed.ts local
 ```
 
@@ -78,8 +77,6 @@ Each seed file is under 8 MB and each `INSERT` under 90 KB, inside D1's statemen
 | `@ariakit/react` dialog | a `<dialog>` element |
 | `useOffline` from `next/offline` | `useOnline` from `@hamur/adapter-react` |
 | `@vercel/analytics`, `@vercel/speed-insights` | removed |
-
-The Classics and Sci-Fi & Fantasy lists name ISBNs of adult editions, which the two genre files do not hold, so they show no books here; Popular does.
 
 ## License
 
