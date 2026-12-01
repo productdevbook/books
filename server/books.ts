@@ -64,7 +64,7 @@ const queryBooks = defineCachedFunction(
         order by books_fts.rowid limit ${ITEMS_PER_PAGE} offset ${offset}`;
     }
     return db.sql<Card>`
-      with hit as materialized (
+      with hit as not materialized (
           select id from books where ${driver} = 'year'
             and publication_year between ${MIN_YEAR} and ${year}
             and (${rating} = 0 or average_rating >= ${rating})
@@ -115,7 +115,30 @@ const countMatches = defineCachedFunction(
       const stats = await useDatabase().first<{ books: number }>`select books from catalog_stats`;
       if (stats?.books) return stats.books;
     }
-    const row = await useDatabase().first<{ total: number }>`
+    const db = useDatabase();
+    if (driver === "isbn") {
+      const row = await db.first<{ total: number }>`
+        select count(*) as total from books where isbn in (select value from json_each(${isbns}))
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and +num_pages <= ${pages}
+          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))`;
+      return row?.total ?? 0;
+    }
+    if (driver === "search") {
+      const row = await db.first<{ total: number }>`
+        select count(*) as total from (
+          select 1 from books_fts join books on books.id = books_fts.rowid
+          where books_fts match ${terms}
+            and +publication_year between ${MIN_YEAR} and ${year}
+            and (${rating} = 0 or average_rating >= ${rating})
+            and +num_pages <= ${pages}
+            and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
+            and (${isbns} = '[]' or isbn in (select value from json_each(${isbns})))
+          limit ${COUNT_CAP + 1})`;
+      return row?.total ?? 0;
+    }
+    const row = await db.first<{ total: number }>`
       with hit as not materialized (
         select id from books not indexed where ${driver} = 'scan'
           and +publication_year between ${MIN_YEAR} and ${year}
@@ -146,21 +169,6 @@ const countMatches = defineCachedFunction(
           and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
           and +num_pages <= ${pages}
-        union all
-        select id from books where ${driver} = 'isbn'
-          and isbn in (select value from json_each(${isbns}))
-          and +publication_year between ${MIN_YEAR} and ${year}
-          and (${rating} = 0 or average_rating >= ${rating})
-          and +num_pages <= ${pages}
-          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
-        union all
-        select books_fts.rowid as id from books_fts join books on books.id = books_fts.rowid
-        where ${driver} = 'search' and books_fts match ${terms}
-          and +publication_year between ${MIN_YEAR} and ${year}
-          and (${rating} = 0 or average_rating >= ${rating})
-          and +num_pages <= ${pages}
-          and (${languages} = '[]' or language_code in (select value from json_each(${languages})))
-          and (${isbns} = '[]' or isbn in (select value from json_each(${isbns})))
       )
       select count(*) as total from (select id from hit limit ${COUNT_CAP + 1})`;
     return row?.total ?? 0;
