@@ -6,5 +6,11 @@
       "database_name": "hamur-books-full",
       "database_id": "acc925ab-3d79-4f42-9658-f8b5bacb5be6"
     }
+  ],
+  "routes": [
+    {
+      "pattern": "books.hamur.dev",
+      "custom_domain": true
+    }
   ]
 }
