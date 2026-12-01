@@ -1,4 +1,6 @@
 export const ITEMS_PER_PAGE = 28;
+export const MAX_PAGE = 100;
+export const COUNT_CAP = MAX_PAGE * ITEMS_PER_PAGE;
 
 export const MIN_YEAR = 1950;
 export const MAX_YEAR = 2023;

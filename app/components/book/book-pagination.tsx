@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Spinner } from "~/components/ui/spinner.tsx";
 import { cn } from "~/utils.ts";
 import { shelfHref } from "~/books.ts";
-import { ITEMS_PER_PAGE } from "#shared/book-constants.ts";
+import { COUNT_CAP, ITEMS_PER_PAGE, MAX_PAGE } from "#shared/book-constants.ts";
 import type { BookSearch } from "#shared/book-search.ts";
 
 const stepClass =
@@ -29,7 +29,8 @@ function LinkStatus({ children, hint = "end" }: { children: ReactNode; hint?: "e
 }
 
 export function BookPagination({ search, totalResults }: { search: BookSearch; totalResults: number }) {
-  const totalPages = Math.max(1, Math.ceil(totalResults / ITEMS_PER_PAGE));
+  const totalPages = Math.min(MAX_PAGE, Math.max(1, Math.ceil(totalResults / ITEMS_PER_PAGE)));
+  const capped = totalResults === COUNT_CAP + 1;
   const currentPage = Math.min(search.page, totalPages);
   const hasPrevious = currentPage > 1;
   const hasNext = currentPage < totalPages;
@@ -52,7 +53,7 @@ export function BookPagination({ search, totalResults }: { search: BookSearch; t
 
       <p className="text-muted flex items-center gap-2 text-xs tabular-nums sm:text-sm">
         <span className="hidden sm:inline">
-          <span className="font-medium text-black dark:text-white">{totalResults.toLocaleString("en-US")}</span> books
+          <span className="font-medium text-black dark:text-white">{capped ? `${COUNT_CAP.toLocaleString("en-US")}+` : totalResults.toLocaleString("en-US")}</span> books
         </span>
         <span aria-hidden className="bg-divider dark:bg-divider-dark hidden h-3 w-px sm:block" />
         <span>

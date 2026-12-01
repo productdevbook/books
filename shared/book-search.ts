@@ -1,4 +1,4 @@
-import { LISTS, MAX_PAGES, MAX_RATING, MAX_YEAR, MIN_PAGES, MIN_RATING, MIN_YEAR } from "./book-constants.ts";
+import { LISTS, MAX_PAGE, MAX_PAGES, MAX_RATING, MAX_YEAR, MIN_PAGES, MIN_RATING, MIN_YEAR } from "./book-constants.ts";
 import { schema } from "./schema.ts";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -24,7 +24,7 @@ export function readBookSearch(value: unknown) {
     pages: clamp(num("pages", MAX_PAGES), MIN_PAGES, MAX_PAGES),
     language: text("language"),
     list: LISTS.some((entry) => entry.slug === list) ? list : "",
-    page: Math.max(1, Math.trunc(num("page", 1))),
+    page: clamp(Math.trunc(num("page", 1)), 1, MAX_PAGE),
   };
 }
 

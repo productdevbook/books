@@ -1,10 +1,13 @@
 import { useDatabase, type Row } from "@hamur/db/server";
 import { defineCachedFunction, defineHandler, notFound } from "hamur/server";
-import { ITEMS_PER_PAGE, LISTS, MIN_YEAR } from "#shared/book-constants.ts";
-import { bookSearch, type BookSearch } from "#shared/book-search.ts";
+import { COUNT_CAP, ITEMS_PER_PAGE, LISTS, MIN_YEAR } from "#shared/book-constants.ts";
+import { bookSearch, readBookSearch, type BookSearch } from "#shared/book-search.ts";
 import { schema } from "#shared/schema.ts";
+import { pickDriver } from "./book-plan.ts";
 
 type Shelf = Omit<BookSearch, "page">;
+
+const DEFAULT_SEARCH = readBookSearch({});
 
 const idInput = schema<{ id: string }>((value) => {
   const id = (value as { id?: unknown } | undefined)?.id;
@@ -22,49 +25,141 @@ function searchTerms(search: string): string {
     .join(" ");
 }
 
-function filterValues({ search, year, rating, pages, language, list }: Shelf) {
+function filterValues(shelf: Shelf) {
+  const { year, rating, pages, language, list } = shelf;
   const isbns = LISTS.find((entry) => entry.slug === list)?.isbns;
-  return { year, rating, pages, language, isbns: isbns ? `,${isbns},` : "", terms: searchTerms(search) };
+  const terms = searchTerms(shelf.search);
+  return { year, rating, pages, language, isbns: JSON.stringify(isbns ? isbns.split(",") : []), terms, driver: pickDriver(shelf, terms) };
 }
 
-// Each union arm is cut by its constant `${terms}` test before it reads a row, so a search keeps the FTS rowid lookup.
+// pickDriver (book-plan.ts) names the one way a shelf is read; a query answers only its own driver, and the arms of the others are cut by a constant `${driver}` test before they read a row. The driver's range is bare so the planner walks its index; `+` keeps it from choosing any other.
 const queryBooks = defineCachedFunction(
   async function queryBooks(query: BookSearch) {
-    const { year, rating, pages, language, isbns, terms } = filterValues(query);
+    const { year, rating, pages, language, isbns, terms, driver } = filterValues(query);
     if (query.search && !terms) return [];
     const offset = (query.page - 1) * ITEMS_PER_PAGE;
-    return useDatabase().sql<Pick<Row<"books">, "id" | "title" | "image_url">>`
-      with shelf as not materialized (
-        select id, title, image_url from books
-        where publication_year between ${MIN_YEAR} and ${year}
+    const db = useDatabase();
+    type Card = Pick<Row<"books">, "id" | "title" | "image_url">;
+    if (driver === "scan") {
+      return db.sql<Card>`
+        select id, title, image_url from books not indexed
+        where +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
-          and num_pages <= ${pages}
+          and +num_pages <= ${pages}
           and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
-          and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)
+        order by id limit ${ITEMS_PER_PAGE} offset ${offset}`;
+    }
+    if (driver === "search") {
+      return db.sql<Card>`
+        select books.id, books.title, books.image_url from books_fts join books on books.id = books_fts.rowid
+        where books_fts match ${terms}
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and +num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${isbns} = '[]' or isbn in (select value from json_each(${isbns})))
+        order by books_fts.rowid limit ${ITEMS_PER_PAGE} offset ${offset}`;
+    }
+    return db.sql<Card>`
+      with hit as materialized (
+          select id from books where ${driver} = 'year'
+            and publication_year between ${MIN_YEAR} and ${year}
+            and (${rating} = 0 or average_rating >= ${rating})
+            and +num_pages <= ${pages}
+            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          union all
+          select id from books where ${driver} = 'rating'
+            and average_rating >= ${rating}
+            and +publication_year between ${MIN_YEAR} and ${year}
+            and +num_pages <= ${pages}
+            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          union all
+          select id from books where ${driver} = 'pages'
+            and num_pages <= ${pages}
+            and +publication_year between ${MIN_YEAR} and ${year}
+            and (${rating} = 0 or average_rating >= ${rating})
+            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          union all
+          select id from books where ${driver} = 'language'
+            and language_code = ${language}
+            and +publication_year between ${MIN_YEAR} and ${year}
+            and (${rating} = 0 or average_rating >= ${rating})
+            and +num_pages <= ${pages}
+          union all
+          select id from books where ${driver} = 'isbn'
+            and isbn in (select value from json_each(${isbns}))
+            and +publication_year between ${MIN_YEAR} and ${year}
+            and (${rating} = 0 or average_rating >= ${rating})
+            and +num_pages <= ${pages}
+            and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
       )
-      select id, title, image_url from shelf where ${terms} = ''
-      union all
-      select id, title, image_url from shelf where ${terms} <> '' and id in (select rowid from books_fts where books_fts match ${terms})
-      order by id limit ${ITEMS_PER_PAGE} offset ${offset}`;
+      select id, title, image_url from books
+      where id in (select id from hit order by id limit ${ITEMS_PER_PAGE} offset ${offset})
+      order by id`;
   },
   { maxAge: 3600, swr: true },
 );
 
+const isDefaultShelf = (shelf: Shelf) =>
+  !shelf.search && !shelf.language && !shelf.list && shelf.year === DEFAULT_SEARCH.year && shelf.rating === DEFAULT_SEARCH.rating && shelf.pages === DEFAULT_SEARCH.pages;
+
+// Counts stop at COUNT_CAP + 1: a larger result shows as "COUNT_CAP+" and the pages stop at MAX_PAGE. The unfiltered catalog is read from catalog_stats.
 const countMatches = defineCachedFunction(
   async function countMatches(shelf: Shelf): Promise<number> {
-    const { year, rating, pages, language, isbns, terms } = filterValues(shelf);
+    const { year, rating, pages, language, isbns, terms, driver } = filterValues(shelf);
     if (shelf.search && !terms) return 0;
+    if (isDefaultShelf(shelf)) {
+      const stats = await useDatabase().first<{ books: number }>`select books from catalog_stats`;
+      if (stats?.books) return stats.books;
+    }
     const row = await useDatabase().first<{ total: number }>`
-      with shelf as not materialized (
-        select id from books
-        where publication_year between ${MIN_YEAR} and ${year}
+      with hit as not materialized (
+        select id from books not indexed where ${driver} = 'scan'
+          and +publication_year between ${MIN_YEAR} and ${year}
           and (${rating} = 0 or average_rating >= ${rating})
-          and num_pages <= ${pages}
+          and +num_pages <= ${pages}
           and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
-          and (${isbns} = '' or instr(${isbns}, ',' || isbn || ',') > 0)
+        union all
+        select id from books where ${driver} = 'year'
+          and publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and +num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+        union all
+        select id from books where ${driver} = 'rating'
+          and average_rating >= ${rating}
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and +num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+        union all
+        select id from books where ${driver} = 'pages'
+          and num_pages <= ${pages}
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+        union all
+        select id from books where ${driver} = 'language'
+          and language_code = ${language}
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and +num_pages <= ${pages}
+        union all
+        select id from books where ${driver} = 'isbn'
+          and isbn in (select value from json_each(${isbns}))
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and +num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+        union all
+        select books_fts.rowid as id from books_fts join books on books.id = books_fts.rowid
+        where ${driver} = 'search' and books_fts match ${terms}
+          and +publication_year between ${MIN_YEAR} and ${year}
+          and (${rating} = 0 or average_rating >= ${rating})
+          and +num_pages <= ${pages}
+          and (${language} = '' or language_code = ${language} or (${language} = 'en' and language_code in ('eng', 'en-US', 'en-GB')))
+          and (${isbns} = '[]' or isbn in (select value from json_each(${isbns})))
       )
-      select (select count(*) from shelf where ${terms} = '')
-        + (select count(*) from shelf where ${terms} <> '' and id in (select rowid from books_fts where books_fts match ${terms})) as total`;
+      select count(*) as total from (select id from hit limit ${COUNT_CAP + 1})`;
     return row?.total ?? 0;
   },
   { maxAge: 3600, swr: true },
