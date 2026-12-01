@@ -19,6 +19,9 @@ export default defineConfig({
       { name: "Geist Mono", provider: "google", weights: ["100 900"] },
     ],
   },
+  routeRules: {
+    "/**": { rateLimit: { limit: 120, window: 60 } },
+  },
   $env: {
     cloudflare: {
       preset: "cloudflare",
