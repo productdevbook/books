@@ -1,5 +1,6 @@
 {
   "name": "hamur-books",
+  "workers_dev": true,
   "d1_databases": [
     {
       "binding": "DB",
