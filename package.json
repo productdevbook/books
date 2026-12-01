@@ -16,6 +16,7 @@
     "@hamur/adapter-react": "link:@hamur/adapter-react",
     "@hamur/db": "link:@hamur/db",
     "@hamur/fonts": "link:@hamur/fonts",
+    "@hamur/seo": "link:@hamur/seo",
     "clsx": "2.1.1",
     "hamur": "link:hamur",
     "lucide-react": "1.85.0",

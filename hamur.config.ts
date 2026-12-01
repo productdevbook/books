@@ -9,7 +9,7 @@ const themeScript = `try{var t=localStorage.getItem("theme")||"system",d=t==="da
 export default defineConfig({
   framework: "react",
   site: { url: siteUrl, name: "Hamur Books", description, env: "production" },
-  modules: ["@hamur/db", "@hamur/fonts"],
+  modules: ["@hamur/db", "@hamur/fonts", "@hamur/seo"],
   css: ["~/styles/globals.css"],
   build: { plugins: [tailwind] },
   fonts: {
@@ -18,6 +18,10 @@ export default defineConfig({
       { name: "Geist", provider: "google", weights: ["100 900"], preload: true },
       { name: "Geist Mono", provider: "google", weights: ["100 900"] },
     ],
+  },
+  seo: {
+    robots: { groups: [{ userAgent: "*", disallow: ["/*?", "/_sitemap/"] }] },
+    sitemap: { sources: ["/_sitemap/books"] },
   },
   routeRules: {
     "/**": { rateLimit: { limit: 120, window: 60 } },
@@ -29,6 +33,17 @@ export default defineConfig({
   },
   app: {
     data: { staleTime: 60_000 },
+    manifest: {
+      short_name: "Books",
+      display: "standalone",
+      theme_color: "#121212",
+      background_color: "#fafafa",
+      icons: [
+        { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: "/hamur.svg", sizes: "any", type: "image/svg+xml" },
+      ],
+    },
     head: {
       htmlAttrs: { lang: "en" },
       bodyAttrs: { class: "bg-surface dark:bg-surface-dark text-black antialiased dark:text-white" },
@@ -40,10 +55,13 @@ export default defineConfig({
         { property: "og:title", content: "Hamur Books: NextBooks, rebuilt on Hamur" },
         { property: "og:description", content: description },
         { property: "og:image", content: `${siteUrl}/social-card.png` },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "Hamur Books in dark mode: the filter sidebar beside a grid of book covers" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
       link: [
-        { rel: "icon", type: "image/svg+xml", href: "/hamur.svg" },
         { rel: "preconnect", href: "https://images.gr-assets.com" },
       ],
       script: [{ innerHTML: themeScript, tagPriority: "critical" }],

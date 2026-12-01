@@ -6,7 +6,7 @@ if [ ! -d "$hamur_dir/packages/hamur" ]; then
   exit 1
 fi
 (cd "$hamur_dir" && bun install)
-for package in hamur adapter-react db fonts; do
+for package in hamur adapter-react db fonts seo; do
   (cd "$hamur_dir/packages/$package" && bun link)
 done
 bun install
