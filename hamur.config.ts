@@ -39,7 +39,10 @@ export default defineConfig({
         { property: "og:image", content: `${siteUrl}/social-card.png` },
         { name: "twitter:card", content: "summary_large_image" },
       ],
-      link: [{ rel: "icon", type: "image/svg+xml", href: "/hamur.svg" }],
+      link: [
+        { rel: "icon", type: "image/svg+xml", href: "/hamur.svg" },
+        { rel: "preconnect", href: "https://images.gr-assets.com" },
+      ],
       script: [{ innerHTML: themeScript, tagPriority: "critical" }],
     },
   },

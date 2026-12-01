@@ -6,7 +6,7 @@ type Props = {
   title: string;
   src: string | null;
   sizes: string;
-  priority?: boolean;
+  priority?: "high" | "eager";
   className?: string;
 };
 
@@ -17,7 +17,7 @@ export function BookCover({ className, priority, sizes, src, title }: Props) {
         alt={title}
         className="absolute inset-0 size-full object-cover"
         decoding="async"
-        fetchPriority={priority ? "high" : undefined}
+        fetchPriority={priority === "high" ? "high" : undefined}
         loading={priority ? "eager" : "lazy"}
         sizes={sizes}
         src={getLargeBookImageUrl(src ?? EMPTY_IMAGE_URL)}

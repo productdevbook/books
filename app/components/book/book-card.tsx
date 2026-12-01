@@ -8,7 +8,7 @@ const GRID_SIZES = "(min-width: 1280px) 14vw, (min-width: 1024px) 16vw, (min-wid
 
 type Props = {
   book: LoaderData<"index">["books"][number];
-  priority: boolean;
+  priority?: "high" | "eager";
   search: BookSearch;
 };
 
@@ -21,7 +21,6 @@ export function BookCard({ book, priority, search }: Props) {
       to={href}
     >
       <BookCover className="group-hover:shadow-soft transition-shadow" priority={priority} sizes={GRID_SIZES} src={book.image_url} title={book.title} />
-      <span className="sr-only">{book.title}</span>
     </Link>
   );
 }

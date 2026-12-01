@@ -14,7 +14,7 @@ export function BookGrid({ books, search }: { books: LoaderData<"index">["books"
   return (
     <div className={gridClass}>
       {books.map((book, index) => (
-        <BookCard book={book} key={book.id} priority={index < 10} search={search} />
+        <BookCard book={book} key={book.id} priority={index < 3 ? "high" : index < 10 ? "eager" : undefined} search={search} />
       ))}
     </div>
   );

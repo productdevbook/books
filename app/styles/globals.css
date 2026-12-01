@@ -40,6 +40,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 .dark {
+  --color-muted: #a1a1aa;
   --color-accent: #3b82f6;
   --color-accent-hover: #2563eb;
   --color-accent-fade: #3b82f622;

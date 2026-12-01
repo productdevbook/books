@@ -14,7 +14,7 @@ export function BookDetail({ book }: { book: LoaderData<"id">["book"] }) {
   return (
     <article className="flex flex-col gap-8 md:flex-row md:gap-10">
       <div className="mx-auto w-40 shrink-0 sm:w-48 md:mx-0 md:w-72">
-        <BookCover className="shadow-soft ring-divider/70 dark:ring-divider-dark/70 ring-1" priority sizes={DETAIL_SIZES} src={book.image_url} title={book.title} />
+        <BookCover className="shadow-soft ring-divider/70 dark:ring-divider-dark/70 ring-1" priority="high" sizes={DETAIL_SIZES} src={book.image_url} title={book.title} />
       </div>
 
       <div className="min-w-0 flex-1">
@@ -55,12 +55,12 @@ export function BookDetail({ book }: { book: LoaderData<"id">["book"] }) {
 
 function Fact({ children, icon, label }: { children: ReactNode; icon: ReactNode; label: string }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="text-muted mt-0.5 shrink-0">{icon}</span>
-      <div className="min-w-0">
-        <dt className="text-muted text-xs font-semibold tracking-wide uppercase">{label}</dt>
-        <dd className="mt-0.5 truncate text-sm">{children}</dd>
-      </div>
+    <div className="min-w-0">
+      <dt className="text-muted flex items-center gap-3 text-xs font-semibold tracking-wide uppercase">
+        <span className="shrink-0">{icon}</span>
+        {label}
+      </dt>
+      <dd className="mt-0.5 truncate pl-7 text-sm">{children}</dd>
     </div>
   );
 }
