@@ -1,4 +1,7 @@
 import tailwind from "bun-plugin-tailwind"
+import db from "@hamur/db"
+import fonts from "@hamur/fonts"
+import seo from "@hamur/seo"
 import { defineConfig } from "hamur"
 
 const siteUrl = "https://books.hamur.dev"
@@ -10,7 +13,7 @@ const themeScript = `try{var t=localStorage.getItem("theme")||"system",d=t==="da
 export default defineConfig({
   framework: "react",
   site: { url: siteUrl, name: "Hamur Books", description, env: "production" },
-  modules: ["@hamur/db", "@hamur/fonts", "@hamur/seo"],
+  modules: [db, fonts, seo],
   build: { plugins: [tailwind] },
   fonts: {
     defaults: { subsets: ["latin"] },
