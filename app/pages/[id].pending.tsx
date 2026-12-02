@@ -1,5 +1,5 @@
-import { BackToBooksLink } from "~/components/book/back-to-books-link.tsx"
-import { BookDetailSkeleton } from "~/components/book/book-detail.tsx"
+import { BackToBooksLink } from "#app/components/book/back-to-books-link.tsx"
+import { BookDetailSkeleton } from "#app/components/book/book-detail.tsx"
 
 export default function Pending() {
   return (

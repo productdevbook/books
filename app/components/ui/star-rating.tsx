@@ -1,5 +1,5 @@
 import { Star } from "lucide-react"
-import { cn } from "~/utils.ts"
+import { cn } from "#app/utils.ts"
 
 export function StarRating({ className, rating }: { className?: string; rating: number }) {
   const rounded = Math.round(rating * 2) / 2

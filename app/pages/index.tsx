@@ -2,8 +2,8 @@ import { useData, useRoute, useSiteConfig } from "@hamur/adapter-react"
 import { useSchemaOrg } from "@hamur/seo/react"
 import { defineWebSite } from "@hamur/seo/schema"
 import { bookSearch } from "#shared/book-search.ts"
-import { BookGrid } from "~/components/book/book-grid.tsx"
-import { BookPagination } from "~/components/book/book-pagination.tsx"
+import { BookGrid } from "#app/components/book/book-grid.tsx"
+import { BookPagination } from "#app/components/book/book-pagination.tsx"
 import type { Route } from "./+types/index"
 
 export const search = bookSearch

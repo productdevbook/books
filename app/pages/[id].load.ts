@@ -1,6 +1,6 @@
 import type { LoadHead } from "hamur/app"
 import { getBook } from "#server"
-import { getLargeBookImageUrl } from "~/books.ts"
+import { getLargeBookImageUrl } from "#app/books.ts"
 import type { Route } from "./+types/[id]"
 
 export const searchKeys = []

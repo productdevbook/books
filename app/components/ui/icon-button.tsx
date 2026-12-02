@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react"
-import { cn } from "~/utils.ts"
+import { cn } from "#app/utils.ts"
 
 type Size = "default" | "sm"
 

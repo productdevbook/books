@@ -1,6 +1,6 @@
 import { Link, useHead } from "@hamur/adapter-react"
-import { Button } from "~/components/ui/button.tsx"
-import { EmptyState } from "~/components/ui/empty-state.tsx"
+import { Button } from "#app/components/ui/button.tsx"
+import { EmptyState } from "#app/components/ui/empty-state.tsx"
 
 export default function NotFound() {
   useHead({ title: "Page not found" })

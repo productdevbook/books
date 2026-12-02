@@ -1,5 +1,5 @@
 import { type ButtonHTMLAttributes, cloneElement, type ReactElement, type ReactNode } from "react"
-import { cn } from "~/utils.ts"
+import { cn } from "#app/utils.ts"
 
 type Variant = "ghost" | "primary" | "secondary"
 type Size = "default" | "icon" | "sm"

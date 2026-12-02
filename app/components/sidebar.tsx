@@ -1,10 +1,10 @@
 import { Link } from "@hamur/adapter-react"
-import { formatCount } from "~/books.ts"
-import { BookFilters } from "~/components/book/book-filters.tsx"
-import { BookMark } from "~/components/book-mark.tsx"
-import { ThemeToggle } from "~/components/theme-toggle.tsx"
-import { DiscordIcon } from "~/components/ui/discord-icon.tsx"
-import { GitHubIcon } from "~/components/ui/github-icon.tsx"
+import { formatCount } from "#app/books.ts"
+import { BookFilters } from "#app/components/book/book-filters.tsx"
+import { BookMark } from "#app/components/book-mark.tsx"
+import { ThemeToggle } from "#app/components/theme-toggle.tsx"
+import { DiscordIcon } from "#app/components/ui/discord-icon.tsx"
+import { GitHubIcon } from "#app/components/ui/github-icon.tsx"
 
 const iconLink =
   "text-muted rounded-full p-1.5 transition-colors hover:text-black dark:hover:text-white"

@@ -11,7 +11,6 @@ export default defineConfig({
   framework: "react",
   site: { url: siteUrl, name: "Hamur Books", description, env: "production" },
   modules: ["@hamur/db", "@hamur/fonts", "@hamur/seo"],
-  css: ["~/styles/globals.css"],
   build: { plugins: [tailwind] },
   fonts: {
     defaults: { subsets: ["latin"] },

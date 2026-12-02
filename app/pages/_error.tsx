@@ -1,6 +1,6 @@
 import { clearError } from "@hamur/adapter-react"
-import { Button } from "~/components/ui/button.tsx"
-import { ErrorState } from "~/components/ui/error-state.tsx"
+import { Button } from "#app/components/ui/button.tsx"
+import { ErrorState } from "#app/components/ui/error-state.tsx"
 
 export default function PageError() {
   return (

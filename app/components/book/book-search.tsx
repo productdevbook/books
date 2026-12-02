@@ -2,10 +2,10 @@ import { useRoute, useRouter } from "@hamur/adapter-react"
 import { Search as SearchIcon, X } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 import { readBookSearch } from "#shared/book-search.ts"
-import { shelfHref } from "~/books.ts"
-import { IconButton } from "~/components/ui/icon-button.tsx"
-import { Input } from "~/components/ui/input.tsx"
-import { Spinner } from "~/components/ui/spinner.tsx"
+import { shelfHref } from "#app/books.ts"
+import { IconButton } from "#app/components/ui/icon-button.tsx"
+import { Input } from "#app/components/ui/input.tsx"
+import { Spinner } from "#app/components/ui/spinner.tsx"
 
 const DEBOUNCE_MS = 220
 

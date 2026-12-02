@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { BookMark } from "~/components/book-mark.tsx"
+import { BookMark } from "#app/components/book-mark.tsx"
 
 type Props = {
   title: string

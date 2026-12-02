@@ -3,9 +3,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import type { ReactNode } from "react"
 import { COUNT_CAP, ITEMS_PER_PAGE, MAX_PAGE } from "#shared/book-constants.ts"
 import type { BookSearch } from "#shared/book-search.ts"
-import { shelfHref } from "~/books.ts"
-import { Spinner } from "~/components/ui/spinner.tsx"
-import { cn } from "~/utils.ts"
+import { shelfHref } from "#app/books.ts"
+import { Spinner } from "#app/components/ui/spinner.tsx"
+import { cn } from "#app/utils.ts"
 
 const stepClass =
   "text-muted hover:bg-card dark:hover:bg-card-dark focus-visible:ring-action/40 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors hover:text-black focus-visible:ring-2 focus-visible:outline-none dark:hover:text-white"

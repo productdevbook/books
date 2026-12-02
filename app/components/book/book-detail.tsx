@@ -1,10 +1,10 @@
 import type { LoaderData } from "hamur/app"
 import { BookOpen, Building2, CalendarDays, Globe, Hash } from "lucide-react"
 import type { ReactNode } from "react"
-import { formatCount, getLanguageLabel } from "~/books.ts"
-import { BookCover, BookCoverSkeleton } from "~/components/book/book-cover.tsx"
-import { Skeleton } from "~/components/ui/skeleton.tsx"
-import { StarRating } from "~/components/ui/star-rating.tsx"
+import { formatCount, getLanguageLabel } from "#app/books.ts"
+import { BookCover, BookCoverSkeleton } from "#app/components/book/book-cover.tsx"
+import { Skeleton } from "#app/components/ui/skeleton.tsx"
+import { StarRating } from "#app/components/ui/star-rating.tsx"
 
 const DETAIL_SIZES = "(min-width: 768px) 18rem, 60vw"
 

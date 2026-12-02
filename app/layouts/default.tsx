@@ -1,10 +1,10 @@
 import { useData } from "@hamur/adapter-react"
 import type { ReactNode } from "react"
-import { BookSearch } from "~/components/book/book-search.tsx"
-import { MobileBookSidebar, MobileBookSidebarTrigger } from "~/components/mobile-book-sidebar.tsx"
-import { OfflineIndicator } from "~/components/offline-indicator.tsx"
-import { BookSidebarContent } from "~/components/sidebar.tsx"
-import { Toaster } from "~/components/toaster.tsx"
+import { BookSearch } from "#app/components/book/book-search.tsx"
+import { MobileBookSidebar, MobileBookSidebarTrigger } from "#app/components/mobile-book-sidebar.tsx"
+import { OfflineIndicator } from "#app/components/offline-indicator.tsx"
+import { BookSidebarContent } from "#app/components/sidebar.tsx"
+import { Toaster } from "#app/components/toaster.tsx"
 
 export default function DefaultLayout({ children }: { children?: ReactNode }) {
   const { catalogSize } = useData<"layout:default">()

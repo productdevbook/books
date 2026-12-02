@@ -1,6 +1,6 @@
 import type { Load } from "hamur/app"
 import { countBooks } from "#server"
-import { DEFAULT_SEARCH } from "~/books.ts"
+import { DEFAULT_SEARCH } from "#app/books.ts"
 
 export const searchKeys = []
 

@@ -1,6 +1,6 @@
-import { EMPTY_IMAGE_URL, getLargeBookImageUrl } from "~/books.ts"
-import { Skeleton } from "~/components/ui/skeleton.tsx"
-import { cn } from "~/utils.ts"
+import { EMPTY_IMAGE_URL, getLargeBookImageUrl } from "#app/books.ts"
+import { Skeleton } from "#app/components/ui/skeleton.tsx"
+import { cn } from "#app/utils.ts"
 
 type Props = {
   title: string

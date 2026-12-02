@@ -1,7 +1,7 @@
 import { useRoute } from "@hamur/adapter-react"
 import { SlidersHorizontal, X } from "lucide-react"
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react"
-import { Button } from "~/components/ui/button.tsx"
+import { Button } from "#app/components/ui/button.tsx"
 
 const MobileBookSidebarContext = createContext<(() => void) | null>(null)
 

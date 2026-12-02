@@ -2,6 +2,10 @@
   "name": "hamur-books",
   "private": true,
   "type": "module",
+  "imports": {
+    "#app/*": "./app/*",
+    "#shared/*": "./shared/*"
+  },
   "license": "MIT",
   "scripts": {
     "setup": "sh scripts/setup.sh",

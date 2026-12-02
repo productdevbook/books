@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react"
 import type { ComponentProps } from "react"
-import { cn } from "~/utils.ts"
+import { cn } from "#app/utils.ts"
 
 export function Select({ children, className, ...props }: ComponentProps<"select">) {
   return (

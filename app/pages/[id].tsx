@@ -6,9 +6,9 @@ import {
   defineOrganization,
   definePerson,
 } from "@hamur/seo/schema"
-import { getLargeBookImageUrl } from "~/books.ts"
-import { BackToBooksLink } from "~/components/book/back-to-books-link.tsx"
-import { BookDetail } from "~/components/book/book-detail.tsx"
+import { getLargeBookImageUrl } from "#app/books.ts"
+import { BackToBooksLink } from "#app/components/book/back-to-books-link.tsx"
+import { BookDetail } from "#app/components/book/book-detail.tsx"
 import type { Route } from "./+types/[id]"
 
 export default function Page() {

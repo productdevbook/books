@@ -17,11 +17,11 @@ import {
   RATING_FILTER_VALUES,
   shelfHref,
   YEAR_FILTER_VALUES,
-} from "~/books.ts"
-import { Button } from "~/components/ui/button.tsx"
-import { Input } from "~/components/ui/input.tsx"
-import { Range } from "~/components/ui/range.tsx"
-import { Select } from "~/components/ui/select.tsx"
+} from "#app/books.ts"
+import { Button } from "#app/components/ui/button.tsx"
+import { Input } from "#app/components/ui/input.tsx"
+import { Range } from "#app/components/ui/range.tsx"
+import { Select } from "#app/components/ui/select.tsx"
 
 export function BookFilters({ idPrefix }: { idPrefix: string }) {
   const route = useRoute()

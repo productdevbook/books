@@ -1,4 +1,4 @@
-import { cn } from "~/utils.ts"
+import { cn } from "#app/utils.ts"
 
 export function BookMark({ animated, className }: { animated?: boolean; className?: string }) {
   return (
