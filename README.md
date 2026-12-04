@@ -22,10 +22,8 @@ Search runs on an FTS5 index of the titles (`porter unicode61 remove_diacritics 
 
 ## Run
 
-Hamur is not on npm yet, so the app links it from a framework checkout in `../cati`.
-
 ```sh
-bun run setup        # link Hamur and install
+bun install
 bunx hamur db migrate   # create .data/db.sqlite, the local database @hamur/db uses by default
 ```
 
