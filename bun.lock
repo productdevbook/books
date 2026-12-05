@@ -5,12 +5,12 @@
     "": {
       "name": "hamur-books",
       "dependencies": {
-        "@hamur/adapter-react": "0.0.2",
-        "@hamur/db": "0.0.2",
-        "@hamur/fonts": "0.0.2",
-        "@hamur/seo": "0.0.2",
+        "@hamur/adapter-react": "0.0.3",
+        "@hamur/db": "0.0.3",
+        "@hamur/fonts": "0.0.3",
+        "@hamur/seo": "0.0.3",
         "clsx": "2.1.1",
-        "hamur": "0.0.2",
+        "hamur": "0.0.3",
         "lucide-react": "1.85.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -124,13 +124,13 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@hamur/adapter-react": ["@hamur/adapter-react@0.0.2", "", { "peerDependencies": { "hamur": "^0.0.2", "react": "^19.3.1", "react-dom": "^19.3.1" } }, "sha512-pFXhLBqHZlZjMGj5P1a8JfAH71JZrpJTgkI2WryBdMb25Z6c3OrdLzdEbu1gqnkbhZlf9jb0f9mtAC5aEK8aHg=="],
+    "@hamur/adapter-react": ["@hamur/adapter-react@0.0.3", "", { "peerDependencies": { "hamur": "^0.0.3", "react": "^19.3.1", "react-dom": "^19.3.1" } }, "sha512-wfEBC59rDi+XYN/Speg9xPD6fcEhDe0aUycT3dqfFCzAVXnDm5tGf8lhlm48PA/u/9PTEyca8TUtXrBoqQuImw=="],
 
-    "@hamur/db": ["@hamur/db@0.0.2", "", { "peerDependencies": { "hamur": "~0.0.2" } }, "sha512-5fty5O/8dC7bBwxE1OS6NuVEoHz/0vCFH4QfZTV7hEP8UtdpJTsxwzgGI0PLaUQQ3fDZhK7cMJNOkC5RcAAv5w=="],
+    "@hamur/db": ["@hamur/db@0.0.3", "", { "peerDependencies": { "hamur": "~0.0.3" } }, "sha512-BEyBSDEHMAcuQJRZ2/6s+NDv1O/Gffm4+3i805TnTWUDLxS/GB0sxSt1pLdqMOxB2EjOV48+ZOzyIh/1CWEwCQ=="],
 
-    "@hamur/fonts": ["@hamur/fonts@0.0.2", "", { "peerDependencies": { "hamur": "^0.0.2" } }, "sha512-74eIcUo2G4tmiY99TSlNUrbdWzED3g36mXLflRZYoLINNxmIopK/jKemGuty0UlUyYWEZLgNRuKEr6nM0OKjKA=="],
+    "@hamur/fonts": ["@hamur/fonts@0.0.3", "", { "peerDependencies": { "hamur": "^0.0.3" } }, "sha512-ubPWLmLDWCiseYa5MX0kXIG5Yyuw3VF9pFxvdnnRGqTrWWA5Y3k0SNRI0dA2czEoB4G1TLJ1Q7UVI3tXR2N/UA=="],
 
-    "@hamur/seo": ["@hamur/seo@0.0.2", "", { "peerDependencies": { "@hamur/adapter-html": "^0.0.2", "@hamur/adapter-preact": "^0.0.2", "@hamur/adapter-react": "^0.0.2", "@hamur/adapter-solid": "^0.0.2", "@hamur/adapter-svelte": "^0.0.2", "@hamur/adapter-vue": "^0.0.2", "hamur": "~0.0.2", "preact": "^11.0.2", "react": "^19.3.1", "solid-js": "^2.0.4", "svelte": "^5.57.2", "vue": "^3.5.44" }, "optionalPeers": ["@hamur/adapter-html", "@hamur/adapter-preact", "@hamur/adapter-react", "@hamur/adapter-solid", "@hamur/adapter-svelte", "@hamur/adapter-vue", "preact", "react", "solid-js", "svelte", "vue"] }, "sha512-ynEEJ1ZsdCuv4YgDIBpeBvZnhs/oymTGNU+Aa8db3enh9P1m2YlRaykd6Pr8xOAx1FqU6gKb4w+v3wKsyumyiA=="],
+    "@hamur/seo": ["@hamur/seo@0.0.3", "", { "peerDependencies": { "@hamur/adapter-html": "^0.0.3", "@hamur/adapter-preact": "^0.0.3", "@hamur/adapter-react": "^0.0.3", "@hamur/adapter-solid": "^0.0.3", "@hamur/adapter-svelte": "^0.0.3", "@hamur/adapter-vue": "^0.0.3", "hamur": "~0.0.3", "preact": "^11.0.2", "react": "^19.3.1", "solid-js": "^2.0.4", "svelte": "^5.57.2", "vue": "^3.5.44" }, "optionalPeers": ["@hamur/adapter-html", "@hamur/adapter-preact", "@hamur/adapter-react", "@hamur/adapter-solid", "@hamur/adapter-svelte", "@hamur/adapter-vue", "preact", "react", "solid-js", "svelte", "vue"] }, "sha512-wehyUeUgIrB2X+cZ9g78yEEdguY73qs8i5IUPWPQOeAKkLf8rT4wLNfUcah/uzrFPUqdRtFFS9j9ShQC7YQ9EA=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
@@ -320,7 +320,7 @@
 
     "gopd": ["gopd@1.2.0", "", {}, "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg=="],
 
-    "hamur": ["hamur@0.0.2", "", { "bin": { "hamur": "bin/hamur.ts" } }, "sha512-822LV3rNRtjTnU4fRwCkgE2nsUbkbAdBKHiw+tg44ESOv3H+LVYXx5Cyc4MT4vheHhALKa/D5tyQ7r7N4l0jKQ=="],
+    "hamur": ["hamur@0.0.3", "", { "bin": { "hamur": "bin/hamur.ts" } }, "sha512-VFpsIhDrGxbF+eH4oxPbH2njw0nYLTc3qaAX6foDkv3kUjjtWOVuCKNiryCRP0cJOmNlZRypGHEAwSPkHG5vfA=="],
 
     "has-symbols": ["has-symbols@1.1.0", "", {}, "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ=="],
 
