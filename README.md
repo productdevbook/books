@@ -58,7 +58,7 @@ Each seed file is under 8 MB and each `INSERT` under 90 KB, inside D1's statemen
 
 | NextBooks | Hamur Books |
 |---|---|
-| `next.config.ts` | `hamur.config.ts`; `$env.cloudflare` is the Worker build |
+| `next.config.ts` | `hamur.config.ts`; `--mode cloudflare` sets the Worker build's `preset` |
 | `app/layout.tsx` | `app/layouts/default.tsx`, with `app.head` in the config for `<html>` and `<body>` |
 | `app/page.tsx`, async Server Components in `Suspense` | `app/pages/index.tsx`, its data from `index.load.ts`, read with `useData()` |
 | `app/[id]/page.tsx`, `generateMetadata` | `app/pages/[id].tsx`, and `head` exported from `[id].load.ts` |

@@ -10,29 +10,26 @@ const description =
 
 const themeScript = `try{var t=localStorage.getItem("theme")||"system",d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}`
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   framework: "react",
   site: { url: siteUrl, name: "Hamur Books", description, env: "production" },
-  modules: [db, fonts, seo],
+  use: [
+    db(),
+    fonts({
+      defaults: { subsets: ["latin"] },
+      families: [
+        { name: "Geist", provider: "google", weights: ["100 900"], preload: true },
+        { name: "Geist Mono", provider: "google", weights: ["100 900"] },
+      ],
+    }),
+    seo({
+      robots: { groups: [{ userAgent: "*", disallow: ["/*?", "/_sitemap/"] }] },
+      sitemap: { sources: ["/_sitemap/books"] },
+    }),
+  ],
   build: { plugins: [tailwind] },
-  fonts: {
-    defaults: { subsets: ["latin"] },
-    families: [
-      { name: "Geist", provider: "google", weights: ["100 900"], preload: true },
-      { name: "Geist Mono", provider: "google", weights: ["100 900"] },
-    ],
-  },
-  seo: {
-    robots: { groups: [{ userAgent: "*", disallow: ["/*?", "/_sitemap/"] }] },
-    sitemap: { sources: ["/_sitemap/books"] },
-  },
   routeRules: {
     "/**": { rateLimit: { limit: 120, window: 60 } },
-  },
-  $env: {
-    cloudflare: {
-      preset: "cloudflare",
-    },
   },
   app: {
     data: { staleTime: 60_000 },
@@ -73,4 +70,5 @@ export default defineConfig({
       script: [{ innerHTML: themeScript, tagPriority: "critical" }],
     },
   },
-})
+  ...(mode === "cloudflare" ? { preset: "cloudflare" } : {}),
+}))
