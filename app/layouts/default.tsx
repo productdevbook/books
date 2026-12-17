@@ -1,7 +1,10 @@
 import { useData } from "@hamur/adapter-react"
 import type { ReactNode } from "react"
 import { BookSearch } from "#app/components/book/book-search.tsx"
-import { MobileBookSidebar, MobileBookSidebarTrigger } from "#app/components/mobile-book-sidebar.tsx"
+import {
+  MobileBookSidebar,
+  MobileBookSidebarTrigger,
+} from "#app/components/mobile-book-sidebar.tsx"
 import { OfflineIndicator } from "#app/components/offline-indicator.tsx"
 import { BookSidebarContent } from "#app/components/sidebar.tsx"
 import { Toaster } from "#app/components/toaster.tsx"
