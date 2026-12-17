@@ -23,13 +23,14 @@ export default defineConfig(({ mode }) => ({
       ],
     }),
     seo({
-      robots: { groups: [{ userAgent: "*", disallow: ["/*?", "/_sitemap/"] }] },
-      sitemap: { sources: ["/_sitemap/books"] },
+      // a disallowed page is never fetched, so its noindex would not be seen
+      robots: { fromRules: false, groups: [{ userAgent: "*", disallow: ["/*?"] }] },
+      sitemap: false,
     }),
   ],
   build: { plugins: [tailwind] },
   routeRules: {
-    "/**": { rateLimit: { limit: 120, window: 60 } },
+    "/**": { noindex: true, rateLimit: { limit: 120, window: 60 } },
   },
   app: {
     data: { staleTime: 60_000 },

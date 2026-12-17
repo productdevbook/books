@@ -18,12 +18,12 @@
     "format": "biome check --write ."
   },
   "dependencies": {
-    "@hamur/adapter-react": "0.3.0",
-    "@hamur/db": "0.3.0",
-    "@hamur/fonts": "0.3.0",
-    "@hamur/seo": "0.3.0",
+    "@hamur/adapter-react": "0.3.2",
+    "@hamur/db": "0.3.2",
+    "@hamur/fonts": "0.3.2",
+    "@hamur/seo": "0.3.2",
     "clsx": "2.1.1",
-    "hamur": "0.3.0",
+    "hamur": "0.3.2",
     "lucide-react": "1.85.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
