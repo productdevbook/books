@@ -60,15 +60,15 @@ Each seed file is under 8 MB and each `INSERT` under 90 KB, inside D1's statemen
 |---|---|
 | `next.config.ts` | `hamur.config.ts`; `--mode cloudflare` sets the Worker build's `preset` |
 | `app/layout.tsx` | `app/layouts/default.tsx`, with `app.head` in the config for `<html>` and `<body>` |
-| `app/page.tsx`, async Server Components in `Suspense` | `app/pages/index.tsx`, its data from `index.load.ts`, read with `useData()` |
-| `app/[id]/page.tsx`, `generateMetadata` | `app/pages/[id].tsx`, and `head` exported from `[id].load.ts` |
+| `app/page.tsx`, async Server Components in `Suspense` | `app/pages/index.tsx`, its data named in `reads`, shown with `useData(reads)` |
+| `app/[id]/page.tsx`, `generateMetadata` | `app/pages/[id].tsx`, with `useHead` and `useSeoMeta` |
 | `app/[id]/not-found.tsx`, `error.tsx`, `app/not-found.tsx` | `[id].not-found.tsx`, `[id].error.tsx`, `_not-found.tsx`, `_error.tsx` |
 | `'use cache'`, `cacheLife('hours')` | `defineCachedFunction` and `cache` on `GET` handlers, one hour |
 | Drizzle over Neon Postgres, `unaccent`, `to_tsvector` | `@hamur/db` over D1 (SQLite locally), FTS5 with `remove_diacritics` |
 | `next/image` | `<img>` with the Goodreads URL; transforms of remote images at run time do not run on Workers |
 | `next/font/google` (Geist) | `@hamur/fonts`, files served from the app's origin |
 | `@tailwindcss/postcss` | `bun-plugin-tailwind` in `build.plugins` |
-| `useRouter`, `useSearchParams`, `useTransition`, `useOptimistic` | `useRouter().replace`, the page's `search` schema read as `useRoute().search` and `ctx.search`, local pending state |
+| `useRouter`, `useSearchParams`, `useTransition`, `useOptimistic` | `useRouter().replace`, the page's `search` schema read as `useRoute().search` and with `searchParam()`, local pending state |
 | `useLinkStatus` from `next/link` | `useLinkStatus` from `@hamur/adapter-react` |
 | `@fast-link/next`, `prefetch={true}` | `Link`, which prefetches the page and its data on hover and focus |
 | `next-themes` | a script in `app.head` and `localStorage` |

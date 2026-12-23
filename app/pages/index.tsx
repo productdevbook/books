@@ -1,15 +1,36 @@
-import { useData, useRoute, useSiteConfig } from "@hamur/adapter-react"
+import { read, searchParam, useData, useRoute, useSiteConfig } from "@hamur/adapter-react"
 import { useSchemaOrg } from "@hamur/seo/react"
 import { defineWebSite } from "@hamur/seo/schema"
 import { bookSearch } from "#shared/book-search.ts"
 import { BookGrid } from "#app/components/book/book-grid.tsx"
 import { BookPagination } from "#app/components/book/book-pagination.tsx"
+import { countBooks, listBooks } from "#server"
 import type { Route } from "./+types/index"
 
 export const search = bookSearch
 
+export const reads = {
+  books: read(listBooks, {
+    search: searchParam("search"),
+    year: searchParam("year"),
+    rating: searchParam("rating"),
+    pages: searchParam("pages"),
+    language: searchParam("language"),
+    list: searchParam("list"),
+    page: searchParam("page"),
+  }),
+  total: read(countBooks, {
+    search: searchParam("search"),
+    year: searchParam("year"),
+    rating: searchParam("rating"),
+    pages: searchParam("pages"),
+    language: searchParam("language"),
+    list: searchParam("list"),
+  }),
+}
+
 export default function Page() {
-  const { books, total } = useData<Route.Name>()
+  const { books, total } = useData(reads)
   const route = useRoute<Route.Name>()
   const site = useSiteConfig()
 

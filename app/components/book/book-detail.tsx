@@ -1,14 +1,14 @@
-import type { LoaderData } from "hamur/app"
 import { BookOpen, Building2, CalendarDays, Globe, Hash } from "lucide-react"
 import type { ReactNode } from "react"
 import { formatCount, getLanguageLabel } from "#app/books.ts"
 import { BookCover, BookCoverSkeleton } from "#app/components/book/book-cover.tsx"
 import { Skeleton } from "#app/components/ui/skeleton.tsx"
 import { StarRating } from "#app/components/ui/star-rating.tsx"
+import type { getBook } from "#server"
 
 const DETAIL_SIZES = "(min-width: 768px) 18rem, 60vw"
 
-export function BookDetail({ book }: { book: LoaderData<"id">["book"] }) {
+export function BookDetail({ book }: { book: Awaited<ReturnType<typeof getBook>> }) {
   const rating = book.average_rating
 
   return (
