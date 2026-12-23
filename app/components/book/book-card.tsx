@@ -1,14 +1,14 @@
 import { Link } from "@hamur/adapter-react"
-import type { LoaderData } from "hamur/app"
 import type { BookSearch } from "#shared/book-search.ts"
 import { shelfHref } from "#app/books.ts"
 import { BookCover, BookCoverSkeleton } from "#app/components/book/book-cover.tsx"
+import type { listBooks } from "#server"
 
 const GRID_SIZES =
   "(min-width: 1280px) 14vw, (min-width: 1024px) 16vw, (min-width: 768px) 20vw, (min-width: 640px) 25vw, 33vw"
 
 type Props = {
-  book: LoaderData<"index">["books"][number]
+  book: Awaited<ReturnType<typeof listBooks>>[number]
   priority?: "high" | "eager"
   search: BookSearch
 }

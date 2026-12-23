@@ -1,4 +1,4 @@
-import { useData } from "@hamur/adapter-react"
+import { read, useData } from "@hamur/adapter-react"
 import type { ReactNode } from "react"
 import { BookSearch } from "#app/components/book/book-search.tsx"
 import {
@@ -8,9 +8,12 @@ import {
 import { OfflineIndicator } from "#app/components/offline-indicator.tsx"
 import { BookSidebarContent } from "#app/components/sidebar.tsx"
 import { Toaster } from "#app/components/toaster.tsx"
+import { countBooks } from "#server"
+
+export const reads = { catalogSize: read(countBooks) }
 
 export default function DefaultLayout({ children }: { children?: ReactNode }) {
-  const { catalogSize } = useData<"layout:default">()
+  const { catalogSize } = useData(reads)
 
   return (
     <>

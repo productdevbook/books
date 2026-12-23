@@ -1,8 +1,8 @@
-import type { LoaderData } from "hamur/app"
 import { ITEMS_PER_PAGE } from "#shared/book-constants.ts"
 import type { BookSearch } from "#shared/book-search.ts"
 import { BookCard, BookCardSkeleton } from "#app/components/book/book-card.tsx"
 import { EmptyState } from "#app/components/ui/empty-state.tsx"
+import type { listBooks } from "#server"
 
 const gridClass =
   "grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7"
@@ -11,7 +11,7 @@ export function BookGrid({
   books,
   search,
 }: {
-  books: LoaderData<"index">["books"]
+  books: Awaited<ReturnType<typeof listBooks>>
   search: BookSearch
 }) {
   if (books.length === 0) {

@@ -1,4 +1,4 @@
-import { useData } from "@hamur/adapter-react"
+import { param, read, useData, useHead, useSeoMeta } from "@hamur/adapter-react"
 import { useSchemaOrg } from "@hamur/seo/react"
 import {
   defineAggregateRating,
@@ -9,10 +9,29 @@ import {
 import { getLargeBookImageUrl } from "#app/books.ts"
 import { BackToBooksLink } from "#app/components/book/back-to-books-link.tsx"
 import { BookDetail } from "#app/components/book/book-detail.tsx"
-import type { Route } from "./+types/[id]"
+import { getBook } from "#server"
+
+export const reads = { book: read(getBook, { id: param("id") }) }
 
 export default function Page() {
-  const { book } = useData<Route.Name>()
+  const { book } = useData(reads)
+
+  useHead({
+    title: book.title,
+    meta: [
+      ...book.authors.map((author) => ({ property: "book:author", content: author })),
+      ...(book.isbn ? [{ property: "book:isbn", content: book.isbn }] : []),
+    ],
+  })
+  // The Goodreads cover is a small portrait image, which a large card would crop.
+  useSeoMeta({
+    description: book.description ?? undefined,
+    ogType: "book",
+    ogTitle: book.title,
+    ogDescription: book.description ?? undefined,
+    ogImage: { url: getLargeBookImageUrl(book.image_url), alt: `Cover of ${book.title}` },
+    twitterCard: "summary",
+  })
 
   useSchemaOrg({
     ...defineBook({

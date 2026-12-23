@@ -42,4 +42,8 @@ export function readBookSearch(value: unknown) {
 
 export type BookSearch = ReturnType<typeof readBookSearch>
 
-export const bookSearch = schema((value) => ({ value: readBookSearch(value) }))
+type BookQuery = { readonly [K in keyof BookSearch]?: string | number }
+
+export const bookSearch = schema<BookSearch, BookQuery | undefined>((value) => ({
+  value: readBookSearch(value),
+}))
